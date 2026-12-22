@@ -133,6 +133,14 @@ kontrol("her gün tam 1 post", say == [1, 2, 3, 3])
 kontrol("onaysız post çıkmadı, bir kez hatırlatıldı", S["postlar"]["94"]["durum"] == "bekliyor" and sum("onayını bekliyor" in v.get("text", "") for _, v in GIDEN) == 1)
 ONCE = len(GIDEN); S["postlar"] = {str(n): {"konu": "k", "durum": "onayli"} for n in range(5)}; AN[0] = dt.datetime(2027, 1, 8, 10); bot.konu_oner(S)
 kontrol("stok doluyken konu önermedi", len(GIDEN) == ONCE)
+# her öneride en az 1 antrenman konusu
+B = [{"no": 1, "kimlik": "pm:1", "tur": "makale", "baslik": "b", "kim": "k", "olcu": "o"}]
+def oneri(*v):
+    metin.gemini = lambda s, hafif=False: {"konular": [{"konu": k, "kol": kol, "puf": "p", "bulgular": [1]} for k, kol in v]}
+    return [x["konu"] for x in metin.konu_oner([], B)]
+kontrol("antrenman konusu garantili", oneri(("g1", "genel"), ("g2", "genel"), ("g3", "genel"), ("uydurma2", "antrenman"), ("a1", "antrenman")) == ["a1", "g1", "g2"])
+kontrol("genel bitince antrenmanla tamamlandı", oneri(("g1", "genel"), ("a1", "antrenman"), ("a2", "antrenman")) == ["a1", "g1", "a2"])
+kontrol("antrenman yoksa genelle devam", oneri(("g1", "genel"), ("g2", "genel")) == ["g1", "g2"])
 # Gemini hakkı dolunca: konu silinmez, 2 saat beklenir, tek mesaj gider
 S = {"sayac": 200, "offset": 10**6, "postlar": {}, "oneriler": {}, "konular": [{"konu": "z", "pmid": [], "gun": "", "durum": "sirada", "deneme": 0}], "son_konu": "2027-01-09", "son_paylasim": ""}
 say = []
