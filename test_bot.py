@@ -1,0 +1,134 @@
+"""Ağa çıkmadan akış testi: python test_bot.py"""
+import copy, datetime as dt, json, os, sys, tempfile
+from pathlib import Path
+sys.stdout.reconfigure(encoding="utf-8")
+os.environ.update(TELEGRAM_BOT_TOKEN="x", TELEGRAM_CHAT_ID="1", IG_USER_ID="9", IG_ACCESS_TOKEN="x", YEREL_VERI=tempfile.mkdtemp())
+os.environ.pop("GH_TOKEN", None)
+import bot, metin, ortak, tara
+ortak.AYAR["paylasim_acik"] = False                       # önce teslim yolu, aşağıda paylaşım yolu sınanır
+bot.CIKTI = Path(tempfile.mkdtemp())
+AN = [dt.datetime(2026, 12, 28, 10)]                       # pazartesi
+bot.simdi = lambda: AN[0]
+ORNEK = json.loads((ortak.KOK / "postlar/ornek-barfiks/post.json").read_text(encoding="utf-8"))
+ORNEK["aciklama"] = "deneme"
+BUL = [{"no": i, "kimlik": f"pm:{i}", "tur": "makale", "baslik": "b", "kim": "k", "olcu": "2026", "kat": 0, "adres": f"https://ornek/{i}"} for i in (1, 2, 3)]
+HEPSI = tara.hepsi
+ARSIV = tara.arsiv_adim
+tara.arsiv_adim = lambda h: []
+tara.hepsi = lambda g, h: ([b for b in BUL if b["kimlik"] not in g], ["@bozuk"])
+metin.gemini = lambda s, hafif=False: {"konular": [{"konu": "uydurma", "puf": "p", "bulgular": [99]}, {"konu": "uydurma", "puf": "", "bulgular": [1]}, {"konu": "uydurma", "puf": "p", "bulgular": [1], "benzer": "barfiks"}] + [{"konu": "uydurma2" if i == 0 else f"konu{i}", "neden": "n", "puf": "p", "bulgular": [i or 1]} for i in (0, 1, 2, 3)]}
+YAZILAN, PM = [], []
+GERCEK_YAZ = metin.yaz
+GERCEK_DAYANAK = metin.dayanak_bul
+metin.dayanak_bul = lambda k, p, i: None if k == "uydurma2" else {"pmid": i[0], "kaynak": "Y (2026)", "adres": "https://ornek/pm"}
+metin.yaz = lambda k, n="", e=None, pmidler=None: PM.append(pmidler) or YAZILAN.append((k, n, bool(e))) or copy.deepcopy(ORNEK)
+KUYRUK, GIDEN, IG, HATA, uid = [], [], [], {}, [0]
+def tg(method, dosyalar=None, **v):
+    if method in HATA: HATA.pop(method); raise RuntimeError("yapay hata")
+    GIDEN.append((method, v))
+    if method == "getUpdates": return {"result": [u for u in KUYRUK if u["update_id"] >= v["offset"]]}
+    return {}
+def ig(m, yol, **v):
+    IG.append((m, yol, v))
+    if yol.endswith("media_publish") and "yayin" in HATA: raise KeyboardInterrupt
+    return {"username": HESAP[0], "id": str(len(IG)), "status_code": "FINISHED"}
+HESAP = ["trainlabtr"]; bot.tg, bot.ig = tg, ig
+def gelen(data=None, text=None, chat=1):
+    uid[0] += 1; m = {"chat": {"id": chat}}
+    KUYRUK.append({"update_id": uid[0], **({"callback_query": {"id": "q", "data": data, "message": m}} if data else {"message": {**m, "text": text}})})
+D = ortak.durum_oku
+def yayin(): return sum(y.endswith("media_publish") for _, y, _ in IG)
+def kontrol(ad, ok): print(("GEÇTİ " if ok else "KALDI ") + ad); assert ok, ad
+
+bot.main(); o = list(D()["oneriler"]); kontrol("sabah 3 konu önerildi", len(o) == 3)
+kontrol("kaynaksız öneri elendi", all(not x["konu"].startswith("uydurma") for x in D()["oneriler"].values()))
+kontrol("mesajda kaynak bağlantısı ve okunamayan hesap var", any("https://ornek/1" in v.get("text", "") and "@bozuk" in v["text"] for _, v in GIDEN))
+gelen(f"konu:{o[0]}", chat=666); bot.main(); kontrol("yabancı sohbet yok sayıldı", not D()["konular"])
+for x in o: gelen(f"konu:{x}")
+HATA["sendMediaGroup"] = 1; bot.main(); d = D()
+kontrol("günde en çok 2 konu", len(d["konular"]) == 2)
+p1 = list(d["postlar"])[0]; kontrol("Telegram hatasında onay kaybolmadı", not d["postlar"][p1]["gosterildi"])
+bot.main(); d = D(); p2 = list(d["postlar"])[1]; kontrol("taranan makale metne gitti", PM[0] == ["1"]); kontrol("sonraki çalışmada gösterildi", d["postlar"][p1]["gosterildi"])
+kontrol("onaysız paylaşım yok", yayin() == 0)
+gelen(f"onay:{p1}"); bot.main(); kontrol("paylaşım kapalıyken dosya teslimi", D()["postlar"][p1]["durum"] == "teslim" and yayin() == 0)
+gelen(f"duzelt:{p2}"); gelen(text="kapağı kısalt"); bot.main(); d = D(); p3 = list(d["postlar"])[-1]
+kontrol("düzeltme notu + eski sürüm gitti", YAZILAN[-1][1:] == ("kapağı kısalt", True) and d["postlar"][p2]["durum"] == "gecildi")
+gelen(f"onay:{p2}"); bot.main(); kontrol("eski sürüm onaylanamaz", D()["postlar"][p2]["durum"] == "gecildi")
+ortak.AYAR["paylasim_acik"] = True
+gelen(f"onay:{p3}"); bot.main(); kontrol("19:00 öncesi paylaşmadı", yayin() == 0)
+AN[0] = dt.datetime(2026, 12, 29, 19, 5); HESAP[0] = "baskahesap"; kod = bot.main()
+kontrol("yanlış hesapta durdu", yayin() == 0 and kod == 1 and D()["postlar"][p3]["durum"] == "onayli")
+HESAP[0] = "trainlabtr"; bot.main(); bot.main(); kontrol("salı 19:00 bir kez paylaştı", yayin() == 1 and D()["postlar"][p3]["durum"] == "paylasildi")
+gelen(text="/konu x"); bot.main(); p4 = list(D()["postlar"])[-1]; gelen(f"onay:{p4}"); AN[0] = dt.datetime(2027, 1, 1, 19, 5); HATA["yayin"] = 1
+try: bot.main()
+except KeyboardInterrupt: pass
+HATA.clear(); n = yayin(); bot.main(); kontrol("yarıda kesilen paylaşım tekrar denenmedi", yayin() == n and D()["postlar"][p4]["durum"] == "belirsiz")
+K = {"1": {"ozet": "Kipping pull-ups showed 25% lower muscle activity than strict pull-ups in trained men."}}
+i = {"iddia": "a", "pmid": "1", "alinti": K["1"]["ozet"]}; P = copy.deepcopy(ORNEK); P["iddialar"] = [i]
+kontrol("doğru alıntı geçti", metin.denetle(P, K) == [])
+P["iddialar"] = [{**i, "alinti": "Kipping pull-ups doubled the muscle growth of trained men."}]; kontrol("uydurma alıntı yakalandı", metin.denetle(P, K) != [])
+P["iddialar"] = [i]; P["aciklama"] = "Kaslar %40 daha az çalışıyor"; kontrol("uydurma yüzde yakalandı", metin.denetle(P, K) != [])
+P["aciklama"] = "x"; P["kartlar"][1]["neden"] = "çok uzun metin " * 60; kontrol("taşan kart yakalandı", metin.denetle(P, K) != [])
+gelen(text="/tara"); bot.main(); kontrol("aynı bulgu ikinci kez önerilmedi", "konu çıkmadı" in GIDEN[-1][1].get("text", ""))
+P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; del P["kartlar"][2]["etiket"]; kontrol("eksik alan yakalandı", metin.denetle(P, K) != [])
+P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["aciklama"] = "Kaslar yaslanınca"; kontrol("kaslar kelimesi yasaklı sayılmadı", metin.denetle(P, K) == [])
+P["aciklama"] = "Bunu asla yapma"; kontrol("asla yakalandı", metin.denetle(P, K) != [])
+P["aciklama"] = "Setler arası 3-5 dakika dinlen"; kontrol("kaynaksız süre önerisi yakalandı", metin.denetle(P, K) != [])
+P["aciklama"] = "x"; kontrol("ana makale şartı", metin.denetle(P, K, ["77"]) != [] and metin.denetle(P, K, ["1"]) == [])
+P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][1]["gorsel_dene"] = P["kartlar"][1]["gorsel_olan"]; kontrol("iki tarafta aynı çizim yakalandı", any("aynı görsel" in x for x in metin.denetle(P, K)))
+P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][0]["gorsel"] = "simge_uyku"; kontrol("kapakta simge geçti", metin.denetle(P, K) == [])
+P["kartlar"][1]["gorsel_dene"] = "simge_uyku"; kontrol("kartta simge yakalandı", any("SİMGE" in x for x in metin.denetle(P, K)))
+import datetime as _dt
+class G(_dt.date):
+    n = 0
+    @classmethod
+    def today(c): return c(2027, 1, 1) + _dt.timedelta(G.n)
+class M: date = G
+eski_dt, tara.datetime = tara.datetime, M
+for havuzu, kac in (("makale_sorgulari", 4), ("populer_aramalar", 4)):
+    top = set()
+    for G.n in range(4): top |= set(tara.gunun(tara.T[havuzu], kac))
+    kontrol(f"{havuzu}: 4 günde bütün havuz döndü", top == set(tara.T[havuzu]))
+tara.datetime = eski_dt
+# arşiv: 2.800 gönderi, sayfa sayfa; eski dönemin yıldızı da havuza girmeli
+tara.time.sleep = lambda s: None
+def sayfa(ad, imlec=""):
+    b = int(imlec or 0); CAGRI.append(b)
+    if KES and b == 500: KES.pop(); raise RuntimeError("kota")
+    v = [{"id": f"{ad}{n}", "caption": f"yazı {n}", "like_count": (10000 - 3 * n) // (1 if n % 100 else 1) * (5 if n == 2777 or n == 3 else 1),
+          "comments_count": 0, "media_type": "CAROUSEL_ALBUM", "permalink": f"https://ornek/{n}", "timestamp": "2019-01-01"} for n in range(b, min(b + 50, 2800))]
+    return v, str(b + 50) if b + 50 < 2800 else ""
+CAGRI, KES = [], [1]; tara._ig_sayfa = sayfa; ortak.AYAR["tarama"]["instagram"] = ["a"]
+h, tur = {"hesap": {}, "gonderi": {}}, 0
+while not h["hesap"].get("a", {}).get("bitti"): ARSIV(h); tur += 1
+kontrol(f"arşivin 2.800 gönderisi okundu ({tur} çalışmada, kota hatasından sonra kaldığı yerden)", h["hesap"]["a"]["okunan"] == 2800)
+kontrol("eski ve yeni yıldızlar havuzda, sıradanlar değil", set(h["gonderi"]) == {"ig:a3", "ig:a2777"})
+b, _ = tara.instagram({"ig:a3": "x"}, h); kontrol("önerilen gönderi tekrar gelmiyor, eskisi geliyor", [x["kimlik"] for x in b] == ["ig:a2777"])
+metin.pubmed = lambda s, adet=5, ek=None: {"1": {**K["1"], "baslik": "b", "yazar": "Y", "yil": "2026", "dergi": "D"}}
+def cevap(**c): metin.gemini = lambda s, hafif=False: {"sorgular": ["x"]} if "sorgusu yaz" in s else c
+cevap(destek=True, pmid="1", alinti=K["1"]["ozet"]); kontrol("dayanaklı konu geçti", GERCEK_DAYANAK("k", "p", []) is not None)
+cevap(destek=True, pmid="1", alinti="This sentence is not in the abstract at all, invented."); kontrol("uydurma dayanak elendi", GERCEK_DAYANAK("k", "p", []) is None)
+cevap(destek=False, pmid="1", alinti=K["1"]["ozet"]); kontrol("desteklenmeyen konu elendi", GERCEK_DAYANAK("k", "p", []) is None)
+cevap(vazgec="fark yok")
+try: GERCEK_YAZ("k", pmidler=["1"]); kontrol("önerisi olmayan makale durdu", False)
+except RuntimeError as e: kontrol("önerisi olmayan makale durdu", "net öneri" in str(e))
+O = {"1": {"ozet": "First sentence is here. Heavy loads gave more strength in 21 trials. Last one."}}
+Z = {"iddialar": [{"pmid": "1", "cumle": 2}, {"pmid": "1", "cumle": 99}, {"pmid": "9", "cumle": 1, "alinti": "uydurma"}]}
+metin.alinti_doldur(Z, O)
+kontrol("alıntı numaradan kopyalandı, uydurma silindi", [x["alinti"] for x in Z["iddialar"]] == ["Heavy loads gave more strength in 21 trials.", "", ""])
+# her gün 1 post: 3 onaylı post 3 ayrı günde çıkar; onaysız günde yalnız hatırlatma
+S = {"sayac": 90, "offset": 10**6, "postlar": {str(n): {"konu": f"k{n}", "durum": "onayli", "post": copy.deepcopy(ORNEK), "kart": len(ORNEK["kartlar"]), "tarih": "", "gosterildi": True} for n in (91, 92, 93)}, "oneriler": {}, "konular": [], "son_konu": "", "son_paylasim": ""}
+S["postlar"]["94"] = {**S["postlar"]["93"], "durum": "bekliyor"}
+for n in (91, 92, 93):
+    bot.cizim.ciz(ORNEK, bot.CIKTI / str(n))
+bot.durum_yaz = lambda d: None
+once = yayin(); say = []
+for g in (4, 5, 6, 7):                                     # pazartesi-perşembe, günde iki çalışma
+    for dk in (5, 20):
+        AN[0] = dt.datetime(2027, 1, g, 19, dk); bot.paylas(S)
+    say.append(yayin() - once)
+kontrol("her gün tam 1 post", say == [1, 2, 3, 3])
+kontrol("onaysız post çıkmadı, bir kez hatırlatıldı", S["postlar"]["94"]["durum"] == "bekliyor" and sum("onayını bekliyor" in v.get("text", "") for _, v in GIDEN) == 1)
+ONCE = len(GIDEN); S["postlar"] = {str(n): {"konu": "k", "durum": "onayli"} for n in range(5)}; AN[0] = dt.datetime(2027, 1, 8, 10); bot.konu_oner(S)
+kontrol("stok doluyken konu önermedi", len(GIDEN) == ONCE)
+print("HEPSİ GEÇTİ")

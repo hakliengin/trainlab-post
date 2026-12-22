@@ -1,0 +1,306 @@
+"""TrainLab post botu. Her çalışmada: Telegram'ı oku -> (pazartesi) konu öner -> seçilen konudan 1 post hazırla -> sırası gelen onaylıyı paylaş.
+
+Post durumları: bekliyor -> onayli -> paylasiliyor -> paylasildi | teslim (elle paylaşım) | gecildi | belirsiz
+Onaysız hiçbir şey paylaşılmaz. 'paylasiliyor'da kalan post tekrar DENENMEZ (çift paylaşım olmasın), kullanıcıya haber verilir.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import time
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import requests
+
+import cizim
+import metin
+import tara
+from ortak import AYAR, KOK, dosya_oku, dosya_yaz, durum_oku, durum_yaz, havuz_oku, havuz_yaz
+
+CIKTI = KOK / "yerel" / "cikti"
+
+
+def simdi() -> dt.datetime:
+    return dt.datetime.now(ZoneInfo("Europe/Istanbul"))
+
+
+# ---------------------------------------------------------------- Telegram
+def tg(method: str, dosyalar=None, **veri) -> dict:
+    r = requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/{method}", timeout=90, files=dosyalar,
+                      data={k: json.dumps(v) if isinstance(v, (dict, list)) else v for k, v in veri.items()})
+    if not r.ok:
+        raise RuntimeError(f"Telegram {method} {r.status_code}: {r.text[:200]}")   # adres (jeton) yazdırılmaz
+    return r.json()
+
+
+def soyle(s: str, dugmeler: list | None = None) -> None:
+    parcalar = [s[i:i + 3900] for i in range(0, len(s), 3900)] or [""]
+    for i, p in enumerate(parcalar):
+        ek = {"reply_markup": {"inline_keyboard": dugmeler}} if dugmeler and i == len(parcalar) - 1 else {}
+        tg("sendMessage", chat_id=os.environ["TELEGRAM_CHAT_ID"], text=p, disable_web_page_preview="true", **ek)
+
+
+def album(yollar: list[Path], belge: bool = False) -> None:
+    tur = "document" if belge else "photo"
+    tg("sendMediaGroup", {f"f{i}": (p.name, p.read_bytes()) for i, p in enumerate(yollar)}, chat_id=os.environ["TELEGRAM_CHAT_ID"],
+       media=[{"type": tur, "media": f"attach://f{i}"} for i in range(len(yollar))])
+
+
+def onaya_gonder(pid: str, p: dict, yollar: list[Path]) -> None:
+    album(yollar)
+    soyle(f"Post {pid}: {p['konu']}\n\n{p['post']['aciklama']}"
+          + (f"\n\n🎨 Arşivde olmayan çizim: {p['post']['eksik_gorsel']}" if p["post"].get("eksik_gorsel") else ""),
+          [[{"text": "✅ Onayla", "callback_data": f"onay:{pid}"}, {"text": "⏭ Geç", "callback_data": f"gec:{pid}"}],
+           [{"text": "✏️ Düzelt", "callback_data": f"duzelt:{pid}"}]])
+
+
+def telegram_oku(d: dict) -> None:
+    for u in tg("getUpdates", offset=d["offset"], timeout=0, allowed_updates=["message", "callback_query"])["result"]:
+        try:
+            isle(d, u)
+        except Exception as e:  # noqa: BLE001
+            print("  ! güncelleme işlenemedi:", type(e).__name__, e)
+        d["offset"] = u["update_id"] + 1
+        durum_yaz(d)
+
+
+def isle(d: dict, u: dict) -> None:
+    q = u.get("callback_query")
+    m = u.get("message") or (q or {}).get("message") or {}
+    if str(m.get("chat", {}).get("id")) != str(os.environ["TELEGRAM_CHAT_ID"]):
+        return                                             # yalnız kullanıcının kendi sohbeti
+    if q:
+        try:
+            tg("answerCallbackQuery", callback_query_id=q["id"])
+        except RuntimeError:
+            pass                                           # geç kalmış düğme cevabı işi durdurmasın
+        komut, _, no = q.get("data", "").partition(":")
+        if komut == "konu" and no in d["oneriler"]:
+            gun = simdi().date().isoformat()
+            if sum(k.get("gun") == gun for k in d["konular"]) >= AYAR["gunluk_secim"]:
+                return soyle(f"Bugün {AYAR['gunluk_secim']} konu seçildi. Fazlası için /konu yazabilirsin.")
+            o = d["oneriler"].pop(no)
+            konu = o["konu"]
+            d["konular"].append({"konu": konu, "pmid": o["pmid"], "gun": gun, "durum": "sirada", "deneme": 0})
+            return soyle(f"Sıraya aldım: {konu}")
+        p = d["postlar"].get(no)
+        if not p or p["durum"] != "bekliyor":
+            return soyle("Bu post artık onay beklemiyor.")
+        if komut == "onay":
+            p["durum"] = "onayli"
+            if not AYAR["paylasim_acik"]:
+                return                                     # paylas() adımı bu çalışmada teslim eder
+            return soyle(f"Post {no} onaylandı. Sırası gelince paylaşacağım.")
+        if komut == "gec":
+            p["durum"] = "gecildi"
+            return soyle(f"Post {no} geçildi.")
+        if komut == "duzelt":
+            d["duzelt_bekleyen"] = no
+            return soyle(f"Post {no} için ne değişsin? Bir sonraki mesajına yaz.")
+        return
+    yazi = (m.get("text") or "").strip()
+    if yazi.startswith("/konu "):
+        d["konular"].append({"konu": yazi[6:].strip()[:200], "gun": "", "durum": "sirada", "deneme": 0})
+        soyle("Sıraya aldım.")
+    elif yazi == "/tara":
+        d["tara_simdi"] = True
+        soyle("Tarıyorum.")
+    elif yazi == "/durum":
+        satir = [f"{i}: {p['konu']} ({p['durum']})" for i, p in d["postlar"].items() if p["durum"] in ("bekliyor", "onayli", "belirsiz")]
+        satir += [f"Sırada: {k['konu']}" for k in d["konular"] if k["durum"] == "sirada"]
+        soyle("\n".join(satir) or "Bekleyen iş yok.")
+    elif yazi and not yazi.startswith("/") and d.get("duzelt_bekleyen"):
+        no = d.pop("duzelt_bekleyen")
+        if d["postlar"].get(no, {}).get("durum") == "bekliyor":
+            d["postlar"][no]["durum"] = "gecildi"          # eski sürüm artık onaylanamaz
+            d["konular"].insert(0, {"konu": d["postlar"][no]["konu"], "pmid": d["postlar"][no].get("pmid", []), "gun": "", "durum": "sirada", "deneme": 0, "not": yazi[:1000], "eski": no})
+            soyle("Tamam, yeni sürümü hazırlıyorum.")
+    elif yazi in ("/start", "/yardim"):
+        soyle("Her sabah konu öneririm, onayladığın postlardan her gün 1 tanesini 19:00'dan sonra paylaşırım. Kendi konun için: /konu <konu>. Yeni tarama: /tara. Bekleyenler: /durum")
+
+
+# ---------------------------------------------------------------- adımlar
+def arsiv(d: dict) -> None:
+    if d.get("arsiv_bitti") == AYAR["tarama"]["instagram"]:
+        return
+    havuz = havuz_oku()
+    once = json.dumps(havuz)
+    biten = tara.arsiv_adim(havuz)
+    if json.dumps(havuz) != once:
+        havuz_yaz(havuz)
+    if biten:
+        soyle("📚 Arşiv taraması bitti. " + "; ".join(biten) + f". Havuzda {len(havuz['gonderi'])} gönderi var.")
+    if all(havuz["hesap"].get(a, {}).get("bitti") for a in AYAR["tarama"]["instagram"]):
+        d["arsiv_bitti"] = list(AYAR["tarama"]["instagram"])
+
+
+def konu_oner(d: dict) -> None:
+    bugun = simdi()
+    gun = bugun.date().isoformat()
+    stok = sum(p["durum"] in ("bekliyor", "onayli") for p in d["postlar"].values()) + sum(k["durum"] == "sirada" for k in d["konular"])
+    if not d.pop("tara_simdi", False) and (d["son_konu"] == gun or bugun.hour < AYAR["konu_saati"] or stok >= AYAR["stok_siniri"]):
+        return
+    d["gorulen"] = {k: v for k, v in d.get("gorulen", {}).items() if v >= (bugun - dt.timedelta(days=180)).date().isoformat()}
+    havuz = havuz_oku()
+    bulgular, bozuk = tara.hepsi(d["gorulen"], havuz)
+    havuz_yaz(havuz)
+    yapilan = AYAR["yapilan_postlar"] + [p["konu"] for p in d["postlar"].values()]
+    konular = metin.konu_oner(yapilan, bulgular)
+    if not konular:
+        d["son_konu"] = gun
+        return soyle(f"Bugün taramadan konu çıkmadı ({len(bulgular)} bulgu" + (f"; okunamayan: {', '.join(bozuk)}" if bozuk else "") + "). Tekrar denemek için /tara")
+    d["oneriler"] = {}
+    for k in konular:
+        d["sayac"] += 1
+        d["oneriler"][str(d["sayac"])] = {"konu": k["konu"][:200], "pmid": [k["makale"]["pmid"]]}
+        for b in k["dayanak"]:
+            d["gorulen"][b["kimlik"]] = bugun.date().isoformat()
+    d["son_konu"] = gun
+    durum_yaz(d)
+    soyle(f"💪 Bugünün post konuları. En çok {AYAR['gunluk_secim']} tanesini seç:\n\n" + "\n\n".join(
+        f"{i}. {k['konu']}\n{k['neden']}\nPüf noktası: {k['puf']}\n🔬 {k['makale']['kaynak']}\n  {k['makale']['adres']}\n" + "\n".join(f"• {b['tur']}, {b['kim']} ({b['olcu']})\n  {b['adres']}" for b in k["dayanak"])
+        for i, k in enumerate(konular, 1)) + (f"\n\nOkunamayan: {', '.join(bozuk)}" if bozuk else ""),
+          [[{"text": f"{i}. konu", "callback_data": f"konu:{no}"}] for i, no in enumerate(d["oneriler"], 1)])
+
+
+def post_hazirla(d: dict) -> None:
+    k = next((k for k in d["konular"] if k["durum"] == "sirada"), None)
+    if not k:
+        return
+    k["deneme"] += 1
+    durum_yaz(d)
+    try:
+        eski = d["postlar"].get(k.get("eski", ""), {}).get("post")
+        post = metin.yaz(k["konu"], k.get("not", ""), eski, k.get("pmid"))
+        d["sayac"] += 1
+        pid = str(d["sayac"])
+        yollar = cizim.ciz(post, CIKTI / pid)
+        for y in yollar:
+            dosya_yaz(f"postlar/{pid}/{y.name}", y.read_bytes())
+    except Exception as e:  # noqa: BLE001
+        print("  ! hazırlanamadı:", e)
+        if k["deneme"] >= 3:
+            k["durum"] = "olmadi"
+            soyle(f"Bu konuyu hazırlayamadım: {k['konu']}\nSebep: {str(e)[:300]}")
+        durum_yaz(d)
+        return
+    k["durum"] = "hazir"
+    p = d["postlar"][pid] = {"konu": k["konu"], "pmid": k.get("pmid", []), "durum": "bekliyor", "post": post, "kart": len(yollar), "tarih": simdi().date().isoformat(), "gosterildi": False}
+    durum_yaz(d)
+
+
+def goster(d: dict) -> None:
+    """Hazırlanan postu onaya gönderir; Telegram hata verirse sonraki çalışmada yeniden dener."""
+    for pid, p in d["postlar"].items():
+        if p["durum"] == "bekliyor" and not p.get("gosterildi"):
+            onaya_gonder(pid, p, _kartlar(pid, p))
+            p["gosterildi"] = True
+            durum_yaz(d)
+
+
+def _kartlar(pid: str, p: dict) -> list[Path]:
+    out = []
+    for i in range(1, p["kart"] + 1):
+        y = CIKTI / pid / f"kart_{i:02d}.jpg"
+        if not y.exists():
+            v = dosya_oku(f"postlar/{pid}/{y.name}")
+            if v is None:
+                raise RuntimeError(f"kart dosyası yok: {pid}/{y.name}")
+            y.parent.mkdir(parents=True, exist_ok=True)
+            y.write_bytes(v)
+        out.append(y)
+    return out
+
+
+def teslim(d: dict, pid: str) -> None:
+    """Otomatik paylaşım kapalı: tam kalite dosyalar + açıklama, elle paylaşmak için."""
+    p = d["postlar"][pid]
+    album(_kartlar(pid, p), belge=True)
+    soyle("Onaylandı. Kartlar yukarıda, açıklama aşağıda; elle paylaşabilirsin.")
+    soyle(p["post"]["aciklama"])
+    p["durum"] = "teslim"
+
+
+def ig(method: str, yol: str, **veri) -> dict:
+    r = requests.request(method, f"{AYAR['ig_api']}/{yol}", timeout=90, headers={"Authorization": f"Bearer {os.environ['IG_ACCESS_TOKEN']}"},
+                         **({"params": veri} if method == "GET" else {"data": veri}))
+    if not r.ok:
+        raise RuntimeError(f"Instagram {r.status_code}: {r.text[:250]}")
+    return r.json()
+
+
+def _bekle(cid: str) -> None:
+    for _ in range(40):
+        s = ig("GET", cid, fields="status_code").get("status_code")
+        if s == "FINISHED":
+            return
+        if s in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram görseli işleyemedi ({s})")
+        time.sleep(5)
+    raise RuntimeError("Instagram görseli zamanında işlemedi")
+
+
+def paylas(d: dict) -> None:
+    for pid, p in d["postlar"].items():
+        if p["durum"] == "paylasiliyor":                   # önceki çalışma yayın anında kesilmiş
+            p["durum"] = "belirsiz"
+            durum_yaz(d)
+            soyle(f"⚠️ Post {pid} paylaşılırken iş kesildi. Hesaba bak: çıkmadıysa bana söyle, kendiliğinden tekrar denemem.")
+    if not AYAR["paylasim_acik"]:
+        for pid, p in d["postlar"].items():
+            if p["durum"] == "onayli":
+                teslim(d, pid)
+                durum_yaz(d)
+        return
+    t = simdi()
+    if (t.weekday() not in AYAR["paylasim_gunleri"] or t.hour < AYAR["paylasim_saati"]
+            or d["son_paylasim"] == t.date().isoformat()):
+        return
+    pid = next((i for i, p in d["postlar"].items() if p["durum"] == "onayli"), None)
+    if not pid:
+        n = sum(p["durum"] == "bekliyor" for p in d["postlar"].values())
+        if n and d.get("hatirlatma") != t.date().isoformat():  # günde bir kez
+            d["hatirlatma"] = t.date().isoformat()
+            soyle(f"Bugün paylaşacak onaylı post yok. {n} post onayını bekliyor.")
+        return
+    p, uid = d["postlar"][pid], os.environ["IG_USER_ID"]
+    ad = ig("GET", uid, fields="username").get("username")
+    if ad != AYAR["hesap"]:
+        raise RuntimeError(f"Anahtar yanlış hesaba ait: {ad}")
+    adresler = [dosya_yaz(f"postlar/{pid}/{y.name}", y.read_bytes()) for y in _kartlar(pid, p)]
+    cocuk = [ig("POST", f"{uid}/media", image_url=a, is_carousel_item="true")["id"] for a in adresler]
+    for c in cocuk:
+        _bekle(c)
+    ana = ig("POST", f"{uid}/media", media_type="CAROUSEL", children=",".join(cocuk), caption=p["post"]["aciklama"])["id"]
+    _bekle(ana)
+    p["durum"], d["son_paylasim"] = "paylasiliyor", t.date().isoformat()
+    durum_yaz(d)                                           # yayından ÖNCE kaydet: kesilirse ikinci kez paylaşılmaz
+    p["ig_id"] = ig("POST", f"{uid}/media_publish", creation_id=ana)["id"]
+    p["durum"] = "paylasildi"
+    durum_yaz(d)
+    soyle(f"✅ Paylaşıldı: {p['konu']}")
+
+
+def main() -> int:
+    d, hata = durum_oku(), 0
+    for ad, f in (("telegram", telegram_oku), ("arşiv", arsiv), ("konu", konu_oner), ("post", post_hazirla), ("onay", goster), ("paylaşım", paylas)):
+        try:
+            f(d)
+        except Exception as e:  # noqa: BLE001
+            hata = 1
+            print(f"  ! {ad}: {type(e).__name__}: {e}")
+            bugun = simdi().date().isoformat()
+            if d.get("hata_haber") != f"{bugun}:{ad}":     # aynı hata günde bir kez haber verilir
+                d["hata_haber"] = f"{bugun}:{ad}"
+                try:
+                    soyle(f"⚠️ Bot hatası ({ad}): {str(e)[:300]}")
+                except Exception:  # noqa: BLE001
+                    pass
+    durum_yaz(d)
+    return hata
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

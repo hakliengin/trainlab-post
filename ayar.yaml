@@ -1,0 +1,59 @@
+# TrainLab kaydırmalı post botu
+odak: >
+  İki kol var ve ikisi de her öneride yer alsın.
+  1) Antrenman püf noktaları ve metodları: hareket formu, tutuş/açı, hareket açıklığı, tempo, set ve tekrar, dinlenme,
+  tükenişe yakınlık, hareket sırası ve seçimi, drop set / süper set.
+  2) Genel spor, bütün dallarıyla ve sıradan insan için; tek bir alana takılma, konular çeşitli olsun. Okuyan bir sonraki antrenmanında,
+  yürüyüşünde, maçında ya da öğününde uygulayacağı, bilmediği somut bir şey öğrenir. Hastalık tedavisi, ilaç, doping,
+  hızlı kilo verme vaadi ve boş motivasyon konusu YOK.
+
+hesap: trainlabtr              # paylaşmadan önce anahtarın gerçekten bu hesaba ait olduğu kontrol edilir
+paylasim_acik: true            # false: onaylanan post Telegram'a teslim edilir, elle paylaşılır. true: bot paylaşır
+paylasim_gunleri: [0, 1, 2, 3, 4, 5, 6]   # her gün 1 post; 0 = pazartesi
+paylasim_saati: 19             # Türkiye saati
+konu_saati: 9                  # her sabah konu önerisi
+gunluk_secim: 2                # günde en çok kaç konu seçilir (1 bugün, 1 yedek)
+stok_siniri: 5                 # bekleyen + onaylı post bu sayıya ulaşınca yeni konu önerilmez
+ig_api: https://graph.facebook.com/v21.0
+modeller: [gemini-3.8-flash, gemini-3.7-flash, gemini-3.6-flash, gemini-3-flash-preview, gemini-flash-lite-latest]   # post yazımı; büyükler ücretsizde günde 20 istek
+modeller_hafif: [gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-flash-lite-latest, gemma-4-31b-it]   # arama sorgusu gibi küçük işler
+
+# Yapılan postlar bot tarafından ayrıca hatırlanır; burası elle eklenenler
+yapilan_postlar: [barfiks mi lat pulldown mı, omuz kası atlası, vaktin yok mu haftada 1 saat, barfikste 3 hata]
+
+# Konular bu taramadan çıkar. Hesap eklemek/çıkarmak için yalnız bu listeleri değiştir.
+tarama:
+  patlama_esik: 2.0            # hesabın normalinin kaç katı "ilgi gördü" sayılır
+  youtube: ["@fitvemit", "@gucunegitmesin", "@JeffNippard", "@RenaissancePeriodization", "@SquatUniversity"]
+  instagram:                   # yalnız kullanıcının verdiği, profilden doğrulanan hesaplar (22.12.2026)
+    - bradschoenfeldphd        # Brad Schoenfeld, PhD (doğrulanmış rozet)
+    - pheasyque                # Eugen Loki, Pheasyque®
+  populer_en_az: 250000        # aramada tüm zamanlar için alt sınır
+  populer_en_az_ay: 50000      # bu ay çıkanlar için alt sınır
+  populer_sabit: ["exercise form tips", "muscle anatomy exercise", "how to grow back muscles", "training technique hypertrophy",
+                  "antrenman püf noktası", "doğru form kas"]     # her gün aranır
+  gunluk_arama: 4              # genel spor havuzundan her gün sıradaki 4 arama
+  populer_aramalar: ["running tips", "sports nutrition tips", "walking benefits", "agility drills", "koşu teknikleri", "mobility exercises",
+                     "how to improve endurance", "sports science facts", "jump higher training", "home workout tips", "football speed training",
+                     "swimming technique tips", "cycling tips", "spor bilimi"]
+  etiket_taramasi: false       # Meta "Instagram Public Content Access" izni verince true
+  etiketler: [hypertrophytraining, exercisescience, exercisetechnique, musclebuildingtips, antrenman, vucutgelistirme]
+  arsiv_sayfa: 6               # her çalışmada hesap başına en çok 6 x 50 eski gönderi (arşiv bitene kadar)
+  makale_gun: 150
+  makale_haric: "older OR elderly OR aging OR patients OR disease OR cancer OR sarcopenia OR rehabilitation OR injury OR therapy"
+  makale_sabit:                # antrenman püf noktası ve metodları: her gün aranır
+    - "(resistance training[ti] OR strength training[ti]) AND (range of motion OR lengthened partial OR tempo OR eccentric)"
+    - "(resistance training[ti] OR hypertrophy[ti]) AND (rest interval OR drop set OR superset OR training to failure OR repetitions in reserve)"
+    - "(resistance training[ti] OR hypertrophy[ti]) AND (training volume OR training frequency OR exercise order OR exercise selection)"
+    - "(squat[ti] OR bench press[ti] OR deadlift[ti] OR pulldown[ti] OR curl[ti] OR row[ti]) AND (electromyography OR technique OR grip OR stance)"
+  makale_sorgulari:            # genel spor havuzu; her gün sıradaki 4 sorgu
+    - "(running[ti] OR runners[ti]) AND (cadence OR running economy OR training intensity OR performance)"
+    - "(protein[ti] OR carbohydrate[ti] OR caffeine[ti] OR creatine[ti] OR hydration[ti]) AND (exercise performance OR athletes OR muscle mass)"
+    - "(walking[ti] OR step count[ti] OR daily steps[ti]) AND (healthy adults OR fitness)"
+    - "(agility[ti] OR sprint[ti] OR change of direction[ti] OR plyometric[ti] OR jump[ti]) AND training"
+    - "(endurance[ti] OR interval training[ti] OR aerobic[ti]) AND (VO2max OR performance) AND training"
+    - "(stretching[ti] OR flexibility[ti] OR warm-up[ti] OR mobility[ti]) AND (performance OR range of motion)"
+    - "(sleep[ti] OR recovery[ti] OR cold water immersion[ti]) AND (athletes OR exercise performance)"
+    - "(football[ti] OR soccer[ti] OR basketball[ti] OR tennis[ti] OR volleyball[ti]) AND training AND performance"
+    - "(swimming[ti] OR cycling[ti] OR rowing[ti]) AND (technique OR pacing OR performance) AND training"
+    - "(motor learning[ti] OR attentional focus[ti] OR balance training[ti] OR coordination[ti]) AND (sport OR exercise)"
