@@ -133,4 +133,16 @@ kontrol("her gün tam 1 post", say == [1, 2, 3, 3])
 kontrol("onaysız post çıkmadı, bir kez hatırlatıldı", S["postlar"]["94"]["durum"] == "bekliyor" and sum("onayını bekliyor" in v.get("text", "") for _, v in GIDEN) == 1)
 ONCE = len(GIDEN); S["postlar"] = {str(n): {"konu": "k", "durum": "onayli"} for n in range(5)}; AN[0] = dt.datetime(2027, 1, 8, 10); bot.konu_oner(S)
 kontrol("stok doluyken konu önermedi", len(GIDEN) == ONCE)
+# Gemini hakkı dolunca: konu silinmez, 2 saat beklenir, tek mesaj gider
+S = {"sayac": 200, "offset": 10**6, "postlar": {}, "oneriler": {}, "konular": [{"konu": "z", "pmid": [], "gun": "", "durum": "sirada", "deneme": 0}], "son_konu": "2027-01-09", "son_paylasim": ""}
+say = []
+def bitti(*a, **k): say.append(1); raise ortak.GeminiYok("dolu")
+eski_yaz, eski_oku, metin.yaz, bot.durum_oku = metin.yaz, bot.durum_oku, bitti, lambda: S
+once = len(GIDEN)
+for dk in (0, 15, 30, 45):
+    AN[0] = dt.datetime(2027, 1, 9, 10, dk); bot.main()
+kontrol("Gemini dolunca konu sırada kaldı, bir kez denendi", S["konular"][0]["durum"] == "sirada" and S["konular"][0]["deneme"] == 0 and len(say) == 1)
+kontrol("tek hata mesajı", sum(m == "sendMessage" for m, _ in GIDEN[once:]) == 1)
+AN[0] = dt.datetime(2027, 1, 9, 12, 5); bot.main(); kontrol("2 saat sonra yeniden denedi", len(say) == 2)
+metin.yaz, bot.durum_oku = eski_yaz, eski_oku
 print("HEPSİ GEÇTİ")

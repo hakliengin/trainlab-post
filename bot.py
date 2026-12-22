@@ -17,7 +17,7 @@ import requests
 import cizim
 import metin
 import tara
-from ortak import AYAR, KOK, dosya_oku, dosya_yaz, durum_oku, durum_yaz, havuz_oku, havuz_yaz
+from ortak import GeminiYok, AYAR, KOK, dosya_oku, dosya_yaz, durum_oku, durum_yaz, havuz_oku, havuz_yaz
 
 CIKTI = KOK / "yerel" / "cikti"
 
@@ -179,6 +179,9 @@ def post_hazirla(d: dict) -> None:
         yollar = cizim.ciz(post, CIKTI / pid)
         for y in yollar:
             dosya_yaz(f"postlar/{pid}/{y.name}", y.read_bytes())
+    except GeminiYok:
+        k["deneme"] -= 1                                   # konu sırada kalsın
+        raise
     except Exception as e:  # noqa: BLE001
         print("  ! hazırlanamadı:", e)
         if k["deneme"] >= 3:
@@ -286,14 +289,19 @@ def paylas(d: dict) -> None:
 def main() -> int:
     d, hata = durum_oku(), 0
     for ad, f in (("telegram", telegram_oku), ("arşiv", arsiv), ("konu", konu_oner), ("post", post_hazirla), ("onay", goster), ("paylaşım", paylas)):
+        if ad in ("konu", "post") and simdi().isoformat() < d.get("gemini_bekle", ""):
+            continue
         try:
             f(d)
         except Exception as e:  # noqa: BLE001
             hata = 1
             print(f"  ! {ad}: {type(e).__name__}: {e}")
             bugun = simdi().date().isoformat()
-            if d.get("hata_haber") != f"{bugun}:{ad}":     # aynı hata günde bir kez haber verilir
-                d["hata_haber"] = f"{bugun}:{ad}"
+            if isinstance(e, GeminiYok):
+                d["gemini_bekle"] = (simdi() + dt.timedelta(hours=2)).isoformat()
+            haber = d["hata_haber"] if isinstance(d.get("hata_haber"), dict) else {}
+            if haber.get(ad) != bugun:                     # aynı adımın hatası günde bir kez haber verilir
+                d["hata_haber"] = {**haber, ad: bugun}
                 try:
                     soyle(f"⚠️ Bot hatası ({ad}): {str(e)[:300]}")
                 except Exception:  # noqa: BLE001

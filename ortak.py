@@ -19,6 +19,10 @@ DAL = "veri"
 GUNLUK_BITTI: set[str] = set()                              # bu çalışmada günlük kotası dolduğu görülen modeller
 
 
+class GeminiYok(RuntimeError):
+    """Günlük hak dolu ya da servis yoğun: konu suçlu değil, sonra yeniden denenir."""
+
+
 def gemini(istem: str, hafif: bool = False) -> dict:
     key = os.environ["GEMINI_API_KEY"]
     son = ""
@@ -44,7 +48,7 @@ def gemini(istem: str, hafif: bool = False) -> dict:
                 son = f"{m} {type(e).__name__}"
             print("  ! Gemini:", son)
         time.sleep(20 * (tur + 1))
-    raise RuntimeError(f"Gemini cevap vermedi ({son})")
+    raise GeminiYok(f"Gemini cevap vermedi ({son}). 2 saat sonra kendim yeniden denerim.")
 
 
 # ---------------------------------------------------------------- kalıcı dosya
