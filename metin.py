@@ -74,6 +74,12 @@ def _kart_metinleri(post: dict) -> str:
     return "\n".join(out + [post.get("aciklama", "")])
 
 
+def _hareket(ad: str) -> str:
+    """Görselin hangi harekete ait olduğu; hata kartının iki yanı aynı hareket olmalı."""
+    ad = ad.removeprefix("d_").removeprefix("egimli_")
+    return {"omuz": "barfiks"}.get(ad.split("_")[0], ad.split("_")[0])
+
+
 def denetle(post: dict, kaynaklar: dict, sart: list[str] | None = None) -> list[str]:
     """Boş liste = geçti. Kod denetimi; anlam denetimi ayrı (anlam_denetimi)."""
     h, kartlar = [], post.get("kartlar") or []
@@ -89,6 +95,10 @@ def denetle(post: dict, kaynaklar: dict, sart: list[str] | None = None) -> list[
                 h.append(f"kart {i}: listede olmayan görsel {k[a]}")
         if k.get("tur") == "hata" and k.get("gorsel_olan") == k.get("gorsel_dene"):
             h.append(f"kart {i}: iki tarafta aynı görsel var; farklı görsel yoksa bu bilgiyi sayi ya da madde kartıyla anlat")
+        elif k.get("tur") == "hata" and _hareket(str(k.get("gorsel_olan"))) != _hareket(str(k.get("gorsel_dene"))):
+            h.append(f"kart {i}: iki tarafta farklı hareket var; aynı hareketin yanlış ve doğru hali yoksa sayi ya da madde kartı kullan")
+        if k.get("gorsel") == "anatomi_lat" and not re.search(r"kanat|sırt", f"{k.get('baslik')} {k.get('metin')}".lower()):
+            h.append(f"kart {i}: sırt anatomisi görseli bu metinle ilgisiz; sayi ya da madde kartı kullan")
         if k.get("tur") != "kapak" and any(str(k.get(a, "")).startswith("simge_") for a in ("gorsel", "gorsel_olan", "gorsel_dene")):
             h.append(f"kart {i}: SİMGE görseli yalnız kapakta kullanılır")
         try:
@@ -149,6 +159,7 @@ def yaz(konu: str, not_: str = "", eski: dict | None = None, pmidler: list[str] 
         raise RuntimeError("PubMed'de kaynak bulunamadı")
     istem = ("Instagram'da Türkçe spor hesabı @trainlabtr için kaydırmalı post yaz (5-6 kart).\n"
              f"KONU: {konu}\nODAK: {AYAR['odak'].strip()}\n"
+             "Odak yalnız genel çerçevedir: sadece KONU'yu anlat, maç, yürüyüş, yaşlılık, rehabilitasyon gibi konu dışı örnekleri karta sokuşturma. "
              "Her kart okuyana yeni ve somut bir şey öğretsin: nasıl yapılır, ne kadar, neden. Herkesin bildiği cümle ve boş motivasyon yok. "
              "KISA VE TEMİZ: kart başına tek öneri, en çok 2 kısa cümle; okuyan 3 saniyede anlasın. Makaleyi anlatma, ondan çıkan öneriyi ver. "
              + (f"ANA MAKALE PMID {', '.join(pmidler)}: post buna dayanmalı. " if pmidler else "")

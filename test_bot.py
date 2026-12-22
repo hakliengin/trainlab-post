@@ -78,6 +78,8 @@ P["aciklama"] = "x"; kontrol("ana makale şartı", metin.denetle(P, K, ["77"]) !
 P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][1]["gorsel_dene"] = P["kartlar"][1]["gorsel_olan"]; kontrol("iki tarafta aynı çizim yakalandı", any("aynı görsel" in x for x in metin.denetle(P, K)))
 P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][0]["gorsel"] = "simge_uyku"; kontrol("kapakta simge geçti", metin.denetle(P, K) == [])
 P["kartlar"][1]["gorsel_dene"] = "simge_uyku"; kontrol("kartta simge yakalandı", any("SİMGE" in x for x in metin.denetle(P, K)))
+P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][1].update(gorsel_olan="bench_press", gorsel_dene="leg_extension"); kontrol("farklı hareket yakalandı", any("farklı hareket" in x for x in metin.denetle(P, K)))
+P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][2] = {"tur": "anatomi", "etiket": "a", "baslik": "Sinir", "gorsel": "anatomi_lat", "metin": "beyin"}; kontrol("ilgisiz anatomi yakalandı", any("ilgisiz" in x for x in metin.denetle(P, K)))
 import datetime as _dt
 class G(_dt.date):
     n = 0
