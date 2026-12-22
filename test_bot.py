@@ -133,6 +133,11 @@ kontrol("her gün tam 1 post", say == [1, 2, 3, 3])
 kontrol("onaysız post çıkmadı, bir kez hatırlatıldı", S["postlar"]["94"]["durum"] == "bekliyor" and sum("onayını bekliyor" in v.get("text", "") for _, v in GIDEN) == 1)
 ONCE = len(GIDEN); S["postlar"] = {str(n): {"konu": "k", "durum": "onayli"} for n in range(5)}; AN[0] = dt.datetime(2027, 1, 8, 10); bot.konu_oner(S)
 kontrol("stok doluyken konu önermedi", len(GIDEN) == ONCE)
+# uymayan görsel kartı düşürmez, metin aynı kalır
+P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; e = dict(P["kartlar"][1]); P["kartlar"][1].update(gorsel_olan="bench_press", gorsel_dene="leg_extension")
+P["kartlar"][0]["gorsel"] = "yok"; P["kartlar"][-1]["gorsel"] = "simge_uyku"; metin.gorsel_onar(P)
+kontrol("uymayan görsel onarıldı", metin.denetle(P, K) == [] and [m["metin"] for m in P["kartlar"][1]["maddeler"]] == [e["neden"], e["dene"]])
+P = copy.deepcopy(ORNEK); metin.gorsel_onar(P); kontrol("doğru kartlara dokunulmadı", P == ORNEK)
 # her öneride en az 1 antrenman konusu
 B = [{"no": 1, "kimlik": "pm:1", "tur": "makale", "baslik": "b", "kim": "k", "olcu": "o"}]
 def oneri(*v):

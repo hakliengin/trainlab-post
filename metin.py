@@ -80,6 +80,31 @@ def _hareket(ad: str) -> str:
     return {"omuz": "barfiks"}.get(ad.split("_")[0], ad.split("_")[0])
 
 
+def gorsel_onar(post: dict) -> None:
+    """Metin doğru ama görsel uymuyorsa kartı çöpe atma: aynı metni görselsiz karta taşı. Yalnız görseli değiştirir, cümleye dokunmaz."""
+    kartlar = post.get("kartlar")
+    for i, k in enumerate(kartlar if isinstance(kartlar, list) else []):
+        if not isinstance(k, dict):
+            continue
+        tur, g = k.get("tur"), str(k.get("gorsel") or "")
+        if tur == "kapak":
+            if g not in cizim.GORSELLER:
+                k["gorsel"] = "simge_kupa"
+        elif tur in ("sayi", "madde", "kapanis"):
+            k.pop("gorsel", None)                          # bu kartlar görsel çizmez
+        elif tur == "hata":
+            a, b = str(k.get("gorsel_olan")), str(k.get("gorsel_dene"))
+            if a == b or _hareket(a) != _hareket(b) or a not in cizim.GORSELLER or b not in cizim.GORSELLER or a.startswith("simge_"):
+                kartlar[i] = {"tur": "madde", "etiket": k.get("etiket"), "baslik": k.get("baslik"),
+                              "maddeler": [{"ad": "Neden?", "metin": k.get("neden")}, {"ad": "Bunu dene", "metin": k.get("dene")}]}
+        elif tur == "anatomi" and (not g.startswith("anatomi_") or g not in cizim.GORSELLER
+                                   or not re.search(r"kanat|sırt", f"{k.get('baslik')} {k.get('metin')}".lower())):
+            c = [x for x in re.split(r"(?<=[.!?])\s+", str(k.get("metin") or "").strip()) if x]
+            if len(c) >= 2:                                # tek cümleyse model düzeltsin
+                kartlar[i] = {"tur": "madde", "etiket": k.get("etiket"), "baslik": k.get("baslik"),
+                              "maddeler": [{"ad": "Ne oluyor?", "metin": c[0]}, {"ad": "Bunun anlamı", "metin": " ".join(c[1:])}]}
+
+
 def denetle(post: dict, kaynaklar: dict, sart: list[str] | None = None) -> list[str]:
     """Boş liste = geçti. Kod denetimi; anlam denetimi ayrı (anlam_denetimi)."""
     h, kartlar = [], post.get("kartlar") or []
@@ -160,6 +185,7 @@ def yaz(konu: str, not_: str = "", eski: dict | None = None, pmidler: list[str] 
     istem = ("Instagram'da Türkçe spor hesabı @trainlabtr için kaydırmalı post yaz (5-6 kart).\n"
              f"KONU: {konu}\nODAK: {AYAR['odak'].strip()}\n"
              "Odak yalnız genel çerçevedir: sadece KONU'yu anlat, maç, yürüyüş, yaşlılık, rehabilitasyon gibi konu dışı örnekleri karta sokuşturma. "
+             "hata kartını YALNIZ aynı hareketin yanlış ve doğru hali listede varsa kullan, anatomi kartını yalnız sırt konusunda; diğer her bilgi sayi ya da madde kartı. SİMGE görselleri yalnız kapakta. "
              "Her kart okuyana yeni ve somut bir şey öğretsin: nasıl yapılır, ne kadar, neden. Herkesin bildiği cümle ve boş motivasyon yok. "
              "KISA VE TEMİZ: kart başına tek öneri, en çok 2 kısa cümle; okuyan 3 saniyede anlasın. Makaleyi anlatma, ondan çıkan öneriyi ver. "
              + (f"ANA MAKALE PMID {', '.join(pmidler)}: post buna dayanmalı. " if pmidler else "")
@@ -181,6 +207,7 @@ def yaz(konu: str, not_: str = "", eski: dict | None = None, pmidler: list[str] 
         if post.get("vazgec"):
             raise RuntimeError(f"Makale net öneri vermiyor: {str(post['vazgec'])[:200]}")
         alinti_doldur(post, kaynaklar)
+        gorsel_onar(post)
         sorun = denetle(post, kaynaklar, pmidler)
         if not sorun:
             sorun = anlam_denetimi(post, kaynaklar)
