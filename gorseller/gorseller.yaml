@@ -1,0 +1,155 @@
+barfiks_alt:
+  aciklama: 'barfiks: barda kollar düz asılı'
+  atif: ''
+barfiks_tepe:
+  aciklama: 'barfiks: çene bar hizasında, sırt ve ön kol vurgulu'
+  atif: ''
+barfiks_orta:
+  aciklama: 'barfiks: yarı yolda, dirsek bükülü'
+  atif: ''
+barfiks_sallanma:
+  aciklama: 'barfiks: bacaklar öne savrulmuş'
+  atif: ''
+lat_pulldown:
+  aciklama: 'lat pulldown: bar göğüs üstünde'
+  atif: ''
+squat_alt:
+  aciklama: 'squat: alt pozisyon'
+  atif: ''
+bench_press:
+  aciklama: bench press
+  atif: ''
+hip_thrust:
+  aciklama: 'hip thrust: tepe'
+  atif: ''
+rdl:
+  aciklama: 'romanian deadlift: alt pozisyon'
+  atif: ''
+seated_row:
+  aciklama: 'oturarak row: çekiş sonu'
+  atif: ''
+curl:
+  aciklama: 'dumbbell curl: tepe'
+  atif: ''
+overhead_press:
+  aciklama: 'omuz press: tepe'
+  atif: ''
+sinav:
+  aciklama: 'şınav: alt pozisyon'
+  atif: ''
+calf_raise:
+  aciklama: 'calf raise: tepe'
+  atif: ''
+lunge:
+  aciklama: 'lunge: alt pozisyon'
+  atif: ''
+yuruyus:
+  aciklama: yürüyüş
+  atif: ''
+kosu:
+  aciklama: 'koşu: adım açık'
+  atif: ''
+kosu_fren:
+  aciklama: 'koşu: ayak gövdenin çok önüne basıyor (uzun adım)'
+  atif: ''
+egimli_yuruyus:
+  aciklama: eğimli bantta yürüyüş
+  atif: ''
+otur_kalk:
+  aciklama: sandalyeden kalkma
+  atif: ''
+leg_extension:
+  aciklama: 'leg extension: tepe'
+  atif: ''
+pushdown:
+  aciklama: triceps pushdown
+  atif: ''
+kalca_esneme:
+  aciklama: kalça önü esnetme
+  atif: ''
+anatomi_lat:
+  aciklama: 'anatomi: kanat kası (latissimus) arkadan, turuncu'
+  atif: Z-Anatomy (CC BY-SA 4.0)
+omuz_yukari:
+  aciklama: 'barda arkadan: omuzlar kulaklarda'
+  atif: ''
+omuz_asagi:
+  aciklama: 'barda arkadan: omuzlar aşağı inmiş, sırt vurgulu'
+  atif: ''
+simge_beslenme:
+  aciklama: 'SİMGE: tabak, beslenme konusu'
+  atif: ''
+simge_uyku:
+  aciklama: 'SİMGE: ay, uyku ve dinlenme konusu'
+  atif: ''
+simge_kahve:
+  aciklama: 'SİMGE: fincan, kahve ve kafein konusu'
+  atif: ''
+simge_bisiklet:
+  aciklama: 'SİMGE: bisiklet'
+  atif: ''
+simge_sure:
+  aciklama: 'SİMGE: kronometre, süre ve dinlenme arası konusu'
+  atif: ''
+simge_hiz:
+  aciklama: 'SİMGE: hız göstergesi, sürat, tempo ve çeviklik konusu'
+  atif: ''
+simge_adim:
+  aciklama: 'SİMGE: ayak izi, adım ve yürüyüş konusu'
+  atif: ''
+simge_takim:
+  aciklama: 'SİMGE: insanlar, takım sporu konusu'
+  atif: ''
+simge_kupa:
+  aciklama: 'SİMGE: kupa, yarışma ve genel spor konusu'
+  atif: ''
+d_barfiks_omuz_yukari:
+  aciklama: 'DETAYLI barfiks arkadan: omuzlar yukarıda, dirsek bükülü, boyun kasları
+    vurgulu'
+  atif: ''
+  kadraj:
+  - 0.05
+  - 0.1
+  - 0.95
+  - 0.6
+  etiket:
+    yazi: boyun kökü
+    nokta:
+    - 0.42
+    - 0.31
+    yer:
+    - 0.5
+    - 0.55
+d_barfiks_omuz_asagi:
+  aciklama: 'DETAYLI barfiks arkadan: kollar uzun, omuzlar aşağıda, kanat kasları
+    vurgulu'
+  atif: ''
+  kadraj:
+  - 0.1
+  - 0.1
+  - 0.9
+  - 0.6
+  etiket:
+    yazi: kanat kası
+    nokta:
+    - 0.4
+    - 0.47
+    yer:
+    - 0.5
+    - 0.57
+d_barfiks_sallanma:
+  aciklama: 'DETAYLI barfiks yandan: bacaklar öne savrulmuş'
+  atif: ''
+  kadraj:
+  - 0
+  - 0.1
+  - 1
+  - 0.8
+d_barfiks_tepe:
+  aciklama: 'DETAYLI barfiks arkadan: çene bar üstünde, kanat kası ve ön kol vurgulu'
+  atif: ''
+  kadraj:
+  - 0
+  - 0.05
+  - 1
+  - 0.65
