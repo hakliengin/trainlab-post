@@ -1,0 +1,84 @@
+{
+ "konu": "Barfikste 3 hata",
+ "kartlar": [
+  {
+   "tur": "kapak",
+   "etiket": "Barfiks",
+   "ust": "KOLUN MU",
+   "vurgu": "YORULUYOR?",
+   "alt": "Barfikste önce kolların yanıyorsa, bu 3 hataya bak.",
+   "gorsel": "d_barfiks_tepe",
+   "dugme": "Barfiks çeken arkadaşına gönder"
+  },
+  {
+   "tur": "hata",
+   "etiket": "Başlangıç",
+   "no": 1,
+   "baslik": "Omuzlar kulakta kalıyor",
+   "gorsel_olan": "d_barfiks_omuz_yukari",
+   "gorsel_dene": "d_barfiks_omuz_asagi",
+   "neden": "Omuzlar inmeden dirsek kırılınca, harekete sırtını hissetmeden başlıyorsun.",
+   "dene": "Kolların düzken önce omuzlarını indir, ardından dirseklerini kaburgalarına çek."
+  },
+  {
+   "tur": "hata",
+   "etiket": "Çıkış",
+   "no": 2,
+   "baslik": "Bacaklar savruluyor",
+   "gorsel_olan": "d_barfiks_sallanma",
+   "gorsel_dene": "d_barfiks_tepe",
+   "neden": "Çıkış zor gelince bacaktan hız almak cazip oluyor. O zaman sırtına ve koluna daha az iş kalıyor.",
+   "dene": "Gövdeni sabit tut. Çıkamıyorsan lastik bantla destek al."
+  },
+  {
+   "tur": "hata",
+   "etiket": "İniş",
+   "no": 3,
+   "inis": true,
+   "baslik": "Tepeden kendini bırakıyorsun",
+   "gorsel_olan": "d_barfiks_tepe",
+   "gorsel_dene": "d_barfiks_omuz_asagi",
+   "neden": "Kasın inerken de çalışıyor. Kendini bırakınca tekrarın bu yarısını atlıyorsun.",
+   "dene": "Kontrollü in, kollarını tam aç, omuzlarını yeniden indirip devam et."
+  },
+  {
+   "tur": "anatomi",
+   "etiket": "Sırt",
+   "baslik": "Yukarı çeken büyük kas: kanat kası",
+   "gorsel": "anatomi_lat",
+   "metin": "Turuncu kas, belden koltuk altına uzanıyor ve üst kol kemiğine bağlanıyor. Kolunu yukarıdan gövdene doğru çekiyor. Kolların da çalışacak, bu normal."
+  },
+  {
+   "tur": "madde",
+   "etiket": "Özet",
+   "baslik": "Her tekrarda aynı düzen",
+   "maddeler": [
+    {
+     "ad": "Omuz",
+     "metin": "Kolların düzken omuzlarını indir."
+    },
+    {
+     "ad": "Dirsek",
+     "metin": "Dirseklerini kaburgalarına doğru çek."
+    },
+    {
+     "ad": "İniş",
+     "metin": "Kontrollü in, kollarını tam aç."
+    }
+   ]
+  },
+  {
+   "tur": "kapanis",
+   "etiket": "Dene",
+   "satirlar": [
+    "Önce omuz.",
+    "Ardından dirsek.",
+    "Kontrollü iniş."
+   ],
+   "metin": "Bir dahaki antrenmanda yalnız ilk adımı dene, farkı hissediyor musun bak.",
+   "gonder": "Barfiks çeken arkadaşına gönder",
+   "kaydet": "Kaydet, barın altında aç"
+  }
+ ],
+ "aciklama": "Barfikste sırtından önce kolların mı yoruluyor? Üç küçük şeye bak.\n\n1️⃣ Kolların düzken önce omuzlarını indir, ardından dirseklerini kaburgalarına çek.\n2️⃣ Bacaktan hız alma. Sallanarak çekince sırtına ve koluna daha az iş kalıyor.\n3️⃣ Tepeden kendini bırakma. Kasın inerken de çalışıyor.\n\nBir dahaki antrenmanda yalnız ilk adımı dene. Omuz ipucu antrenör bilgisidir, kendi hissine göre ayarla. Omzun ağrıyorsa ya da gevşekse altta tam gevşeme.\n\nKaynaklar:\n• Williamson & Price (2021). Strict, kipping ve butterfly barfiks karşılaştırması.\n• Schoenfeld ve ark. (2017). Hypertrophic effects of concentric vs. eccentric muscle actions. PMID 28486337\n\nAnatomi görseli: Z-Anatomy (CC BY-SA 4.0)\n\n#barfiks #sırtantrenmanı #antrenman #sporbilimi #kalistenik #trainlabtr"
+}
