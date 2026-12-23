@@ -1,6 +1,6 @@
 {
  "sayac": 7,
- "offset": 984043194,
+ "offset": 984043195,
  "postlar": {
   "4": {
    "konu": "Bisiklette Dayanıklılığı Artıran Beslenme Sırrı",
@@ -153,12 +153,6 @@
    "pmid": [
     "42772733"
    ]
-  },
-  "7": {
-   "konu": "Güçlenmek istediğin hareketi antrenmanın başında mı yapmalısın?",
-   "pmid": [
-    "32077380"
-   ]
   }
  },
  "konular": [
@@ -188,6 +182,15 @@
    "gun": "",
    "durum": "olmadi",
    "deneme": 1
+  },
+  {
+   "konu": "Güçlenmek istediğin hareketi antrenmanın başında mı yapmalısın?",
+   "pmid": [
+    "32077380"
+   ],
+   "gun": "2026-12-23",
+   "durum": "sirada",
+   "deneme": 0
   }
  ],
  "son_konu": "2026-12-23",
