@@ -3,12 +3,6 @@
  "offset": 984043193,
  "postlar": {},
  "oneriler": {
-  "2": {
-   "konu": "Bisiklette Dayanıklılığı Artıran Beslenme Sırrı",
-   "pmid": [
-    "42841583"
-   ]
-  },
   "3": {
    "konu": "Antrenman Sonrası Soğuk mu Sıcak mı?",
    "pmid": [
@@ -25,6 +19,16 @@
    "gun": "2026-12-22",
    "durum": "olmadi",
    "deneme": 3
+  },
+  {
+   "konu": "Bisiklette Dayanıklılığı Artıran Beslenme Sırrı",
+   "pmid": [
+    "42841583"
+   ],
+   "gun": "",
+   "oto": "2026-12-23",
+   "durum": "sirada",
+   "deneme": 0
   }
  ],
  "son_konu": "2026-12-23",
