@@ -1,7 +1,146 @@
 {
- "sayac": 3,
+ "sayac": 4,
  "offset": 984043193,
- "postlar": {},
+ "postlar": {
+  "4": {
+   "konu": "Bisiklette Dayanıklılığı Artıran Beslenme Sırrı",
+   "pmid": [
+    "42841583"
+   ],
+   "durum": "bekliyor",
+   "post": {
+    "konu": "Bisiklette Dayanıklılığı Artıran Beslenme Sırrı",
+    "kartlar": [
+     {
+      "tur": "kapak",
+      "etiket": "Bisiklet",
+      "ust": "SONA GÜÇ",
+      "vurgu": "NASIL KALIR?",
+      "alt": "Cevabın bir parçası her saat ne aldığında",
+      "gorsel": "simge_bisiklet",
+      "dugme": "Bisiklet arkadaşına gönder"
+     },
+     {
+      "tur": "sayi",
+      "etiket": "Miktar",
+      "baslik": "Denemede kullanılan saatlik miktar",
+      "sayi": "100 g",
+      "metin": "4 saatlik sürüşte saatte 100 gram karbonhidrat, sondaki gücü 60 grama göre daha iyi korudu. Deneyenler antrenmanlı erkeklerdi."
+     },
+     {
+      "tur": "sayi",
+      "etiket": "Fark",
+      "baslik": "Yorgunken daha fazla güç",
+      "sayi": "9 watt",
+      "metin": "4 saatin ardından yapılan 15 dakikalık testte, saatte 100 gram alınca ortalama güç 60 grama göre 9 watt daha yüksekti."
+     },
+     {
+      "tur": "madde",
+      "etiket": "Karışım",
+      "baslik": "100 gramı neyden aldılar?",
+      "maddeler": [
+       {
+        "ad": "İki şeker",
+        "metin": "Glikoz ve fruktoz birlikte alındı."
+       },
+       {
+        "ad": "Oran",
+        "metin": "Her 10 gram glikoza 8 gram fruktoz eklendi."
+       },
+       {
+        "ad": "Biçim",
+        "metin": "Karbonhidrat içecek ve jellerle alındı."
+       }
+      ]
+     },
+     {
+      "tur": "madde",
+      "etiket": "Plan",
+      "baslik": "Uzun sürüşünü böyle hazırla",
+      "maddeler": [
+       {
+        "ad": "1. Önceki gün",
+        "metin": "Öğünlerinde karbonhidratı artır."
+       },
+       {
+        "ad": "2. Çantanı hazırla",
+        "metin": "Her saat için planladığın kadar karbonhidratlı içecek ve jel al."
+       },
+       {
+        "ad": "3. Yolda böl",
+        "metin": "Saatte 100 gramı deneyeceksen yarım saatte yaklaşık 50 gram al."
+       }
+      ]
+     },
+     {
+      "tur": "kapanis",
+      "etiket": "Özet",
+      "satirlar": [
+       "UZUN SÜRÜŞTE",
+       "SAATİNİ PLANLA",
+       "GÜCÜNÜ KORU"
+      ],
+      "metin": "100 gram, antrenmanlı erkeklerde 4 saatlik sürüşte denendi; herkes için hedef değil.",
+      "gonder": "Uzun tur arkadaşına gönder",
+      "kaydet": "Kaydet, sürüşten önce bak"
+     }
+    ],
+    "iddialar": [
+     {
+      "iddia": "Uzun süreli bisiklette saatte 100 g karbonhidrat, 60 g'a göre dayanıklılığı daha iyi korudu",
+      "pmid": "42841583",
+      "alinti": "Consuming 100 versus 60 g CHO·h⁻¹ during prolonged intermittent cycling improved durability without altering muscle glycogen utilization."
+     },
+     {
+      "iddia": "Katılımcılar antrenmanlı erkek bisikletçi ve triatloncuydu",
+      "pmid": "42841583",
+      "alinti": "Fifteen trained male cyclists and triathletes completed a 15-min time trial (15-min TT) in a fresh state and following two prolonged intermittent cycling (PIC) protocols."
+     },
+     {
+      "iddia": "Sürüş 4 saat (240 dakika) sürdü; öncesindeki 24 saat karbonhidratı artırılmış beslenme uygulandı",
+      "pmid": "42841583",
+      "alinti": "After consuming a CHO-enriched diet for 24 hours, participants cycled for 240 min at 60 % of their fresh 15-min TT mean power output (MPO₁₅min), interspersed with high-intensity intervals."
+     },
+     {
+      "iddia": "4 saatlik sürüşten sonraki 15 dakikalık testte performans iki koşulda da düştü, 100 g ile daha az düştü",
+      "pmid": "42841583",
+      "alinti": "Muscle biopsies were obtained from m. vastus lateralis before and after the PIC protocols to assess glycogen content. 15-min TT performance was impaired after the PIC protocol in both conditions but with a greater reduction in CHO60 compared with CHO100 (-9.3 ± -2.0% vs -6.4 ± -1.7%, P= 0.025)."
+     },
+     {
+      "iddia": "15 dakikalık testte ortalama güç 100 g ile 60 g'a göre 9 W daha yüksekti",
+      "pmid": "42841583",
+      "alinti": "Accordingly, MPO₁₅ was 9 W higher in CHO100 than CHO60 (P = 0.028)."
+     },
+     {
+      "iddia": "Karbonhidrat içecek ve jellerle, saatte 60 veya 100 g olarak, 1:0,8 glikoz-fruktoz oranında (10 grama 8 gram) alındı",
+      "pmid": "42841583",
+      "alinti": "In a randomized, double-blind, crossover design, participants consumed either 60 g CHO·h⁻¹ (CHO60) or 100 g CHO·h⁻¹ (CHO100) through beverages and gels in a 1:0.8 glucose:fructose ratio."
+     },
+     {
+      "iddia": "90 dakikadan uzun dayanıklılık sporunda başlangıçtaki yüksek karbonhidrat deposu yorgunluğu geciktirir",
+      "pmid": "9291549",
+      "alinti": "However, elevated starting muscle glycogen content will postpone fatigue by approximately equal to 20% in endurance events lasting more than 90 minutes."
+     }
+    ],
+    "aciklama": "Uzun sürüşün sonunda bacakların boşalıyorsa, yolda ne kadar karbonhidrat aldığına bak.\n\n4 saatlik bir sürüş denemesinde antrenmanlı erkek sporcular, saatte 100 gram aldıklarında sondaki güçlerini 60 grama göre daha iyi korudu.\n\nBu miktarı ilk kez büyük turunda deneme. Önce antrenmanda dene ve midenin nasıl karşıladığına bak.\n\nSen uzun sürüşte yanına ne alıyorsun?\n\nKaynaklar:\n• Mazza ve ark. (2026). Carbohydrate Intake of 100 vs. 60 g·h⁻¹ During Prolonged Cycling Improves Durability Without Altering Muscle Glycogen Utilization in Male Endurance Athletes. Med Sci Sports Exerc. doi:10.1249/MSS.0000000000004180\n• Hawley ve ark. (1997). Carbohydrate-loading and exercise performance. An update. Sports Med. doi:10.2165/00007256-199724020-00001\n\n#bisiklet #yolbisikleti #dayanıklılık #sporcubeslenmesi #karbonhidrat #antrenman #trainlab",
+    "etiketler": [
+     "#bisiklet",
+     "#yolbisikleti",
+     "#dayanıklılık",
+     "#sporcubeslenmesi",
+     "#karbonhidrat",
+     "#antrenman",
+     "#trainlab"
+    ],
+    "eksik_gorsel": "Bisiklet süren sporcunun suluktan içtiği ve jel aldığı yandan görünüm"
+   },
+   "kart": 6,
+   "tarih": "2026-12-23",
+   "gosterildi": false,
+   "gorsel_no": "G4",
+   "gorsel_istek": "Bisiklet süren sporcunun suluktan içtiği ve jel aldığı yandan görünüm"
+  }
+ },
  "oneriler": {
   "3": {
    "konu": "Antrenman Sonrası Soğuk mu Sıcak mı?",
@@ -27,7 +166,7 @@
    ],
    "gun": "",
    "oto": "2026-12-23",
-   "durum": "sirada",
+   "durum": "hazir",
    "deneme": 1
   }
  ],
@@ -50,5 +189,13 @@
  "arsiv_bitti": [
   "bradschoenfeldphd",
   "pheasyque"
- ]
+ ],
+ "gorsel_istekleri": {
+  "G4": {
+   "post": "4",
+   "konu": "Bisiklette Dayanıklılığı Artıran Beslenme Sırrı",
+   "istek": "Bisiklet süren sporcunun suluktan içtiği ve jel aldığı yandan görünüm",
+   "gun": "2026-12-23"
+  }
+ }
 }
