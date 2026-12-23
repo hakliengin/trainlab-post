@@ -1,5 +1,5 @@
 {
- "sayac": 4,
+ "sayac": 7,
  "offset": 984043194,
  "postlar": {
   "4": {
@@ -141,7 +141,26 @@
    "gorsel_istek": "Bisiklet süren sporcunun suluktan içtiği ve jel aldığı yandan görünüm"
   }
  },
- "oneriler": {},
+ "oneriler": {
+  "5": {
+   "konu": "Set sayısını 2 haftada bir mi, 4 haftada bir mi artırmalı?",
+   "pmid": [
+    "43044063"
+   ]
+  },
+  "6": {
+   "konu": "Halı sahada yön değiştirirken fren yapmayı nasıl çalışmalı?",
+   "pmid": [
+    "42772733"
+   ]
+  },
+  "7": {
+   "konu": "Güçlenmek istediğin hareketi antrenmanın başında mı yapmalısın?",
+   "pmid": [
+    "32077380"
+   ]
+  }
+ },
  "konular": [
   {
    "konu": "Ormanda Koşmak Neden Daha Verimli?",
@@ -176,7 +195,10 @@
  "gorulen": {
   "pm:42819035": "2026-12-22",
   "pm:42841583": "2026-12-22",
-  "ig:18031575308290018": "2026-12-22"
+  "ig:18031575308290018": "2026-12-22",
+  "pm:43044063": "2026-12-23",
+  "pm:42772733": "2026-12-23",
+  "ig:18117514195805730": "2026-12-23"
  },
  "gemini_bekle": "2026-12-23T17:50:04.024464+03:00",
  "hata_haber": {
@@ -204,5 +226,5 @@
   "2026-12-23",
   1
  ],
- "tara_simdi": true
+ "sectir_gun": "2026-12-23"
 }
