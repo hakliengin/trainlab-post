@@ -78,7 +78,18 @@ P["aciklama"] = "x"; kontrol("ana makale şartı", metin.denetle(P, K, ["77"]) !
 P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][1]["gorsel_dene"] = P["kartlar"][1]["gorsel_olan"]; kontrol("iki tarafta aynı çizim yakalandı", any("aynı görsel" in x for x in metin.denetle(P, K)))
 P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][0]["gorsel"] = "simge_uyku"; kontrol("kapakta simge geçti", metin.denetle(P, K) == [])
 P["kartlar"][1]["gorsel_dene"] = "simge_uyku"; kontrol("kartta simge yakalandı", any("SİMGE" in x for x in metin.denetle(P, K)))
-P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][1].update(gorsel_olan="bench_press", gorsel_dene="leg_extension"); kontrol("farklı hareket yakalandı", any("farklı hareket" in x for x in metin.denetle(P, K)))
+P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][1].update(gorsel_olan="bench_press_yan_1_yukari", gorsel_dene="leg_extension_yan_2_acik"); kontrol("farklı hareket yakalandı", any("farklı hareket" in x for x in metin.denetle(P, K)))
+P["kartlar"][1].update(gorsel_olan="lunge_yan_1_bas", gorsel_dene="lunge_yan_2_son"); kontrol("hareketin başı hata diye gösterilemedi", any("gerçek bir hata değil" in x for x in metin.denetle(P, K)))
+def kart(**k): P["kartlar"][1] = {"etiket": "a", "baslik": "Aşağıda bekle", "metin": "Kalçanı geriye iterek in.", **k}; return metin.denetle(P, K)
+kontrol("hareket kartı geçti", kart(tur="hareket", puf="Topuğun yerde kalsın.", gorsel_1="squat_yan_1_bas", gorsel_2="squat_yan_3_derin") == [])
+kontrol("hareket kartında farklı açı yakalandı", kart(tur="hareket", puf="x", gorsel_1="squat_yan_1_bas", gorsel_2="squat_on_3_derin") != [])
+metin.gorsel_onar(P); kontrol("bozuk hareket kartı metni koruyup onarıldı", metin.denetle(P, K) == [] and P["kartlar"][1]["tur"] == "madde")
+kontrol("foto kartı geçti, simge yakalandı", kart(tur="foto", gorsel="uyku_yan_yatarak") == [] and kart(tur="foto", gorsel="simge_uyku") != [])
+for ad, g in bot.cizim.GORSELLER.items():                  # her fotoğraf her kutuya çizilebiliyor
+    assert (ortak.KOK / "gorseller" / f"{ad}.jpg").exists() or (ortak.KOK / "gorseller" / f"{ad}.png").exists(), ad
+    if g.get("foto"): bot.cizim.foto(ad, 0, 0, 450, 467) if len(ad) % 2 else bot.cizim.foto(ad, 0, 0, 1080, 700, alt=.1)
+    assert all(b in bot.cizim.GORSELLER for b in g.get("dene", [])), ad
+kontrol("bütün görseller yerinde", True)
 P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][2] = {"tur": "anatomi", "etiket": "a", "baslik": "Sinir", "gorsel": "anatomi_lat", "metin": "beyin"}; kontrol("ilgisiz anatomi yakalandı", any("ilgisiz" in x for x in metin.denetle(P, K)))
 import datetime as _dt
 class G(_dt.date):
@@ -134,7 +145,7 @@ kontrol("onaysız post çıkmadı, bir kez hatırlatıldı", S["postlar"]["94"][
 ONCE = len(GIDEN); S["postlar"] = {str(n): {"konu": "k", "durum": "onayli"} for n in range(5)}; AN[0] = dt.datetime(2027, 1, 8, 10); bot.konu_oner(S)
 kontrol("stok doluyken konu önermedi", len(GIDEN) == ONCE)
 # uymayan görsel kartı düşürmez, metin aynı kalır
-P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; e = dict(P["kartlar"][1]); P["kartlar"][1].update(gorsel_olan="bench_press", gorsel_dene="leg_extension")
+P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; e = dict(P["kartlar"][1]); P["kartlar"][1].update(gorsel_olan="bench_press_yan_1_yukari", gorsel_dene="leg_extension_yan_2_acik")
 P["kartlar"][0]["gorsel"] = "yok"; P["kartlar"][-1]["gorsel"] = "simge_uyku"; metin.gorsel_onar(P)
 kontrol("uymayan görsel onarıldı", metin.denetle(P, K) == [] and [m["metin"] for m in P["kartlar"][1]["maddeler"]] == [e["neden"], e["dene"]])
 P = copy.deepcopy(ORNEK); metin.gorsel_onar(P); kontrol("doğru kartlara dokunulmadı", P == ORNEK)
@@ -158,4 +169,22 @@ kontrol("Gemini dolunca konu sırada kaldı, bir kez denendi", S["konular"][0]["
 kontrol("tek hata mesajı", sum(m == "sendMessage" for m, _ in GIDEN[once:]) == 1)
 AN[0] = dt.datetime(2027, 1, 9, 12, 5); bot.main(); kontrol("2 saat sonra yeniden denedi", len(say) == 2)
 metin.yaz, bot.durum_oku = eski_yaz, eski_oku
+# Claude şeması: temiz SVG geçer, izinsiz öğe ve uydurma sayı geçmez, olmazsa kart düz bilgiye döner
+import sema
+IYI = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 600"><rect width="936" height="600" fill="#0F1A2C"/><text x="60" y="90" font-family="Inter" font-size="40" fill="#fff">%8 artış</text></svg>'
+kontrol("temiz şema geçti", sema.temizle("işte: " + IYI, "kuvvet %8 arttı") == IYI)
+for ad, kotu in (("uydurma sayı", IYI.replace("%8", "%80")), ("dış görsel", IYI.replace("<text", '<image href="https://x"/><text')), ("dış bağlantı", IYI.replace('fill="#fff"', 'fill="url(https://x)"')), ("bozuk svg", IYI.replace("</text>", ""))):
+    try: sema.temizle(kotu, "kuvvet %8 arttı"); kontrol(ad + " yakalandı", False)
+    except ValueError: kontrol(ad + " yakalandı", True)
+SK = {"tur": "sema", "etiket": "a", "baslik": "Kas nasıl büyür", "metin": "Kas gerilir. Sonra %8 kalınlaşır.", "istek": "kas lifi"}
+os.environ["ANTHROPIC_API_KEY"] = "x"; CEVAP = [IYI, '{"sorunlar": ["yazı kesik"]}', IYI, '{"sorunlar": []}']; sema._sor = lambda *a, **k: CEVAP.pop(0)
+P = {"kartlar": [dict(SK)]}; sema.tamamla(P); kontrol("şema bir düzeltmeyle çizildi", P["kartlar"][0]["svg"] == IYI and not CEVAP)
+bot.cizim.ciz(P, bot.CIKTI / "sema"); kontrol("çizim metin denetimine karışmıyor", "svg" not in metin._kart_metinleri({**P, "aciklama": ""}))
+CEVAP = [IYI, '{"sorunlar": ["kötü"]}'] * 2; P = {"kartlar": [dict(SK)]}; sema.tamamla(P); kontrol("geçmeyen şema düz karta döndü", P["kartlar"][0]["tur"] == "madde" and "kötü" in P["sema_notu"])
+os.environ.pop("ANTHROPIC_API_KEY"); P = {"kartlar": [dict(SK)]}; sema.tamamla(P); kontrol("anahtar yoksa post durmadı", P["kartlar"][0]["tur"] == "madde")
+# görsel isteği: Telegram'da numarayla sorulur, üretilince listeden düşer
+S = {"sayac": 300, "offset": 0, "postlar": {}, "oneriler": {}, "konular": [{"konu": "z", "pmid": [], "gun": "", "durum": "sirada", "deneme": 0}], "son_konu": "", "son_paylasim": ""}
+metin.yaz = lambda *a, **k: {**copy.deepcopy(ORNEK), "eksik_gorsel": "kettlebell swing, yandan"}
+bot.post_hazirla(S); bot.goster(S); kontrol("görsel isteği Telegram'a yazıldı", "Görsel lazım (G301): kettlebell" in GIDEN[-1][1]["text"] and list(bot.bekleyen_gorseller(S)) == ["G301"])
+ortak.AYAR["uretilen_gorseller"] = ["G301"]; kontrol("üretilen görsel listeden düştü", not bot.bekleyen_gorseller(S))
 print("HEPSİ GEÇTİ")

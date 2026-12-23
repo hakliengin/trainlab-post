@@ -18,6 +18,10 @@ ig_api: https://graph.facebook.com/v21.0
 modeller: [gemini-3.8-flash, gemini-3.7-flash, gemini-3.6-flash, gemini-3-flash-preview, gemini-flash-lite-latest]   # post yazımı; büyükler ücretsizde günde 20 istek
 modeller_hafif: [gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-flash-lite-latest, gemma-4-31b-it]   # arama sorgusu gibi küçük işler
 
+claude_cizim: {acik: true, model: claude-opus-5-6, caba: medium, deneme: 2}   # fotoğraf yetmeyince post başına en çok 1 şema; ücretli API
+
+uretilen_gorseller: []         # bilgisayarda üretilip gorseller/ içine konan istekler (G12 gibi); /gorseller listesinden düşer
+
 # Yapılan postlar bot tarafından ayrıca hatırlanır; burası elle eklenenler
 yapilan_postlar: [barfiks mi lat pulldown mı, omuz kası atlası, vaktin yok mu haftada 1 saat, barfikste 3 hata]
 

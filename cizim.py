@@ -1,6 +1,6 @@
 """Kart çizimi: post.json -> 1080x1350 PNG kartlar (Instagram kaydırmalı, 4:5).
 
-Kart türleri: kapak, hata, anatomi, sayi, madde, kapanis (alanlar ORNEK ve metin.py SEMA'da).
+Kart türleri: kapak, hata, hareket, foto, sema, anatomi, sayi, madde, kapanis (alanlar ORNEK ve metin.py SEMA'da).
 Metin sığmazsa önce küçülür; en küçük boyda da sığmazsa SigmadiHatasi verir (taşmış kart asla çıkmaz).
 """
 from __future__ import annotations
@@ -12,9 +12,10 @@ from functools import lru_cache
 from html import escape
 from pathlib import Path
 
+import numpy as np
 import resvg_py
 import yaml
-from PIL import Image, ImageFont
+from PIL import Image, ImageFilter, ImageFont
 
 KOK = Path(__file__).resolve().parent
 W, H, KENAR = 1080, 1350, 72
@@ -86,9 +87,39 @@ def ikon(ad, x, y, b, renk, k=2.2) -> str:
             f'stroke-linecap="round" stroke-linejoin="round">{ic}</g>')
 
 
+def foto(ad, x, y, w, h, rx=0, alt=0.0) -> str:
+    """Adamın bütünü kutuya sığar; fotoğrafın yetmediği yan boşluk kenar rengi uzatılarak dolar. alt: altta boş kalacak pay."""
+    im = Image.open(KOK / "gorseller" / f"{ad}.jpg").convert("RGB")
+    a, b, c, d = (v * s for v, s in zip(GORSELLER[ad]["kadraj"], im.size * 2))
+    d += (d - b) * alt
+    en, boy = max(c - a, (d - b) * w / h), max(d - b, (c - a) * h / w)
+    a, b = int((a + c - en) / 2), int((b + d - boy) / 2)
+    en, boy = int(en), int(boy)
+    p = [max(0, -b), max(0, b + boy - im.height), max(0, -a), max(0, a + en - im.width)]
+    v = np.pad(np.asarray(im, float), ((p[0], p[1]), (p[2], p[3]), (0, 0)), mode="edge")
+    k0, _, k2, _ = (int(q * im.width) for q in GORSELLER[ad]["kadraj"])
+    for bosluk, sag, pay in ((p[2], False, k0), (p[3], True, im.width - k2)):   # ek yeri belli olmasın: kenar rengi yumuşatılıp fotoğrafa karıştırılır
+        if not bosluk:
+            continue
+        s = v[:, ::-1] if sag else v
+        renk = np.asarray(Image.fromarray(s[:, bosluk + 2:bosluk + 14].mean(1)[:, None].repeat(8, 1).clip(0, 255).astype("uint8")).filter(ImageFilter.GaussianBlur(30)), float)[:, :1]
+        g = max(4, min(120, pay))
+        s[:, :bosluk] = renk
+        o = np.linspace(0, 1, g)[None, :, None]
+        s[:, bosluk:bosluk + g] = renk * (1 - o) + s[:, bosluk:bosluk + g] * o
+    v = v.clip(0, 255).astype("uint8")
+    buf = io.BytesIO()
+    Image.fromarray(v[b + p[0]:b + p[0] + boy, a + p[2]:a + p[2] + en]).save(buf, "JPEG", quality=95)
+    kod = f"f{int(x)}_{int(y)}"
+    return (f'<clipPath id="{kod}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/></clipPath><image x="{x}" y="{y}" width="{w}" height="{h}" '
+            f'preserveAspectRatio="none" clip-path="url(#{kod})" href="data:image/jpeg;base64,{base64.b64encode(buf.getvalue()).decode()}"/>')
+
+
 def cizim(ad, x, y, w, h, rx=0, tam_en=False, etiketli=True) -> str:
     """Detaylı çizim (jpg): kutuyu doldurur, gorseller.yaml'daki kadraj (sol, üst, sağ, alt; 0-1) içinden kırpılır, kas etiketi eklenir."""
     g = GORSELLER[ad]
+    if g.get("foto"):
+        return foto(ad, x, y, w, h, rx, 0.1 if tam_en else 0)
     im = Image.open(KOK / "gorseller" / f"{ad}.jpg").convert("RGB")
     a, b, c, d = (v * s for v, s in zip(g.get("kadraj", [0, 0, 1, 1]), im.size * 2))
     if tam_en:                                             # kapak: çizimin bütün eni, kadrajın üstünden başlayarak
@@ -188,6 +219,11 @@ def kapak(k):
     return a + b + c + resim(k["gorsel"], KENAR, y, EN, 1140 - y) + hap(W / 2, 1165, k["dugme"], "send")
 
 
+def _kutu_yazi(s):
+    h = blok(0, 0, EN - 72, 108, s, 38, 28, TXT, "bold")[1]
+    return blok(KENAR + 36, 1160 - h / 2, EN - 72, 108, s, 38, 28, TXT, "bold")[0]
+
+
 def hata(k):
     """Solda olan, sağda denenecek; hüküm damgası yok."""
     no = yaz(KENAR, 285, str(k["no"]), 170, ACC, "black")
@@ -204,7 +240,35 @@ def hata(k):
         if k.get("inis"):
             out += inis_oku(x + 52, 632, i == 0)
     b, h = blok(KENAR, 915, EN, 150, k["neden"], 38, 30, ACIK)
-    return out + b + kutu(KENAR, 1085, EN, 150, "#334155") + blok(KENAR + 36, 1108, EN - 72, 108, k["dene"], 38, 28, TXT, "bold")[0]
+    return out + b + kutu(KENAR, 1085, EN, 150, "#334155") + _kutu_yazi(k["dene"])
+
+
+def hareket(k):
+    """Hareketin başı ve sonu yan yana; hata iddiası yok."""
+    a, _ = blok(KENAR, 150, EN, 160, k["baslik"], 66, 44, TXT, "black", 1.12)
+    w = (EN - 32) / 2
+    for i, (g, et) in enumerate(((k["gorsel_1"], "Başlangıç"), (k["gorsel_2"], "Bitiş"))):
+        x = KENAR + i * (w + 32)
+        a += kutu(x, 340, w, 540, "#334155") + cizim(g, x + 3, 410, w - 6, 467, 25) + yaz(x + w / 2, 392, et, 32, ACIK, "bold", "middle")
+    return a + blok(KENAR, 915, EN, 150, k["metin"], 38, 30, ACIK)[0] + kutu(KENAR, 1085, EN, 150, ACC) + _kutu_yazi(k["puf"])
+
+
+def svg_png(svg: str, en: int) -> bytes:
+    return bytes(resvg_py.svg_to_bytes(svg_string=svg, width=en, font_files=[str(KOK / "fontlar" / f) for f, _ in FONT.values()], skip_system_fonts=True))
+
+
+def sema(k):
+    """Claude'un çizdiği şema (sema.py). Çizim ayrı resme çevrilir ki kimlikleri kartınkilerle karışmasın."""
+    a = blok(KENAR, 150, EN, 170, k["baslik"], 72, 48, TXT, "black", 1.12)[0] + kutu(KENAR, 340, EN, 600, "#334155")
+    if k.get("svg"):
+        veri = base64.b64encode(svg_png(k["svg"], EN * 2)).decode()
+        a += (f'<clipPath id="sk"><rect x="{KENAR + 2}" y="342" width="{EN - 4}" height="596" rx="26"/></clipPath>'
+              f'<image x="{KENAR}" y="340" width="{EN}" height="600" clip-path="url(#sk)" href="data:image/png;base64,{veri}"/>')
+    return a + blok(KENAR, 975, EN, 250, k["metin"], 42, 30, ACIK)[0]
+
+
+def foto_kart(k):
+    return anatomi(k)
 
 
 def anatomi(k):
@@ -247,7 +311,7 @@ def kapanis(k):
     return out + b + hap(W / 2, 960, k["gonder"], "send") + hap(W / 2, 1070, k["kaydet"], "calendar-days", False)
 
 
-TURLER = {f.__name__: f for f in (kapak, hata, anatomi, sayi, madde, kapanis)}
+TURLER = {"kapak": kapak, "hata": hata, "hareket": hareket, "foto": foto_kart, "sema": sema, "anatomi": anatomi, "sayi": sayi, "madde": madde, "kapanis": kapanis}
 
 
 def ciz(post: dict, hedef: Path) -> list[Path]:

@@ -51,9 +51,13 @@ def album(yollar: list[Path], belge: bool = False) -> None:
 def onaya_gonder(pid: str, p: dict, yollar: list[Path]) -> None:
     album(yollar)
     soyle(f"Post {pid}: {p['konu']}\n\n{p['post']['aciklama']}"
-          + (f"\n\n🎨 Arşivde olmayan çizim: {p['post']['eksik_gorsel']}" if p["post"].get("eksik_gorsel") else ""),
+          + (f"\n\n🎨 Görsel lazım ({p['gorsel_no']}): {p['gorsel_istek']}\nPost bu haliyle de paylaşılabilir. Görselli olsun istersen onaylama; müsait olunca bilgisayarda Claude'a \"görsel {p['gorsel_no']}\" de." if p.get("gorsel_no") else ""),
           [[{"text": "✅ Onayla", "callback_data": f"onay:{pid}"}, {"text": "⏭ Geç", "callback_data": f"gec:{pid}"}],
            [{"text": "✏️ Düzelt", "callback_data": f"duzelt:{pid}"}]])
+
+
+def bekleyen_gorseller(d: dict) -> dict:
+    return {n: i for n, i in d.get("gorsel_istekleri", {}).items() if n not in AYAR["uretilen_gorseller"]}
 
 
 def telegram_oku(d: dict) -> None:
@@ -107,6 +111,8 @@ def isle(d: dict, u: dict) -> None:
     elif yazi == "/tara":
         d["tara_simdi"] = True
         soyle("Tarıyorum.")
+    elif yazi == "/gorseller":
+        soyle("\n\n".join(f"🎨 {n} ({i['konu']}): {i['istek']}" for n, i in bekleyen_gorseller(d).items()) or "Bekleyen görsel isteği yok.")
     elif yazi == "/durum":
         satir = [f"{i}: {p['konu']} ({p['durum']})" for i, p in d["postlar"].items() if p["durum"] in ("bekliyor", "onayli", "belirsiz")]
         satir += [f"Sırada: {k['konu']}" for k in d["konular"] if k["durum"] == "sirada"]
@@ -118,7 +124,7 @@ def isle(d: dict, u: dict) -> None:
             d["konular"].insert(0, {"konu": d["postlar"][no]["konu"], "pmid": d["postlar"][no].get("pmid", []), "gun": "", "durum": "sirada", "deneme": 0, "not": yazi[:1000], "eski": no})
             soyle("Tamam, yeni sürümü hazırlıyorum.")
     elif yazi in ("/start", "/yardim"):
-        soyle("Her sabah konu öneririm, onayladığın postlardan her gün 1 tanesini 19:00'dan sonra paylaşırım. Kendi konun için: /konu <konu>. Yeni tarama: /tara. Bekleyenler: /durum")
+        soyle("Her sabah konu öneririm, onayladığın postlardan her gün 1 tanesini 19:00'dan sonra paylaşırım. Kendi konun için: /konu <konu>. Yeni tarama: /tara. Bekleyenler: /durum. Bilgisayarda üretilecek görseller: /gorseller")
 
 
 # ---------------------------------------------------------------- adımlar
@@ -191,6 +197,15 @@ def post_hazirla(d: dict) -> None:
         return
     k["durum"] = "hazir"
     p = d["postlar"][pid] = {"konu": k["konu"], "pmid": k.get("pmid", []), "durum": "bekliyor", "post": post, "kart": len(yollar), "tarih": simdi().date().isoformat(), "gosterildi": False}
+    s = next((x for x in post["kartlar"] if x.get("tur") == "sema"), None)
+    istek = [post["eksik_gorsel"].strip()] if str(post.get("eksik_gorsel") or "").strip() else []
+    if post.get("sema_notu"):
+        istek.append(f"{post['sema_istek']} (Claude GitHub'da çizemedi: {post['sema_notu']})")
+    elif s:
+        istek = []                                         # Claude şemayı çizdi, ihtiyaç kapandı
+    if istek:
+        p["gorsel_no"], p["gorsel_istek"] = f"G{pid}", "; ".join(istek)[:900]
+        d.setdefault("gorsel_istekleri", {})[p["gorsel_no"]] = {"post": pid, "konu": k["konu"], "istek": p["gorsel_istek"], "gun": p["tarih"]}
     durum_yaz(d)
 
 
