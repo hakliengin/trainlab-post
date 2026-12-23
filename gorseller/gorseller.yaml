@@ -1,6 +1,496 @@
+anatomi_gogus:
+  aciklama: 'KAS ÇİZİMİ: göğüs kasının tamamı (pektoral), önden; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: göğ|goğ|bench|şınav
+  etiket:
+    yazi: Göğüs kası
+    nokta:
+    - 0.632
+    - 0.421
+    yer:
+    - 0.837
+    - 0.227
+anatomi_ust_gogus:
+  aciklama: 'KAS ÇİZİMİ: göğsün köprücük kemiğine bağlı üst parçası, önden; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: göğ
+  etiket:
+    yazi: Üst göğüs
+    nokta:
+    - 0.664
+    - 0.437
+    yer:
+    - 0.795
+    - 0.307
+anatomi_omuz:
+  aciklama: 'KAS ÇİZİMİ: omuz kasının (deltoid) üç parçası birden, yandan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: omuz|omz
+  etiket:
+    yazi: Omuz kası
+    nokta:
+    - 0.525
+    - 0.456
+    yer:
+    - 0.779
+    - 0.435
+anatomi_on_omuz:
+  aciklama: 'KAS ÇİZİMİ: omuz kasının ön parçası, önden; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: omuz|omz
+  etiket:
+    yazi: Ön omuz
+    nokta:
+    - 0.533
+    - 0.416
+    yer:
+    - 0.629
+    - 0.291
+anatomi_yan_omuz:
+  aciklama: 'KAS ÇİZİMİ: omuz kasının yan parçası, yandan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: omuz|omz
+  etiket:
+    yazi: Yan omuz
+    nokta:
+    - 0.501
+    - 0.427
+    yer:
+    - 0.736
+    - 0.387
+anatomi_arka_omuz:
+  aciklama: 'KAS ÇİZİMİ: omuz kasının arka parçası, arkadan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: omuz|omz
+  etiket:
+    yazi: Arka omuz
+    nokta:
+    - 0.475
+    - 0.421
+    yer:
+    - 0.187
+    - 0.387
+anatomi_rotator:
+  aciklama: 'KAS ÇİZİMİ: omuz eklemini saran derin kaslar (rotator manşet), arkadan, üstteki kaslar kaldırılmış; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: omuz|omz|rotator|manşet
+  etiket:
+    yazi: Derin omuz kasları
+    nokta:
+    - 0.301
+    - 0.531
+    yer:
+    - 0.235
+    - 0.259
+anatomi_trapez:
+  aciklama: 'KAS ÇİZİMİ: boyundan sırtın ortasına inen trapez kası, arkadan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: trapez|boyun|boyn|sırt|kürek|omuz|omz
+  etiket:
+    yazi: Trapez
+    nokta:
+    - 0.499
+    - 0.427
+    yer:
+    - 0.317
+    - 0.339
 anatomi_lat:
-  aciklama: 'anatomi: kanat kası (latissimus) arkadan, turuncu'
-  atif: Z-Anatomy (CC BY-SA 4.0)
+  aciklama: 'KAS ÇİZİMİ: kanat kası (latissimus), arkadan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: kanat|sırt
+  etiket:
+    yazi: Kanat kası
+    nokta:
+    - 0.4
+    - 0.501
+    yer:
+    - 0.149
+    - 0.451
+anatomi_kurek_arasi:
+  aciklama: 'KAS ÇİZİMİ: kürek kemiklerini birbirine çeken kaslar (rhomboid), arkadan, trapez kaldırılmış; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: kürek|sırt
+  etiket:
+    yazi: Kürek arası kaslar
+    nokta:
+    - 0.501
+    - 0.432
+    yer:
+    - 0.235
+    - 0.275
+anatomi_bel:
+  aciklama: 'KAS ÇİZİMİ: omurga boyunca uzanan bel ve sırt kasları, arkadan, üstteki kaslar kaldırılmış; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: \bbel|omurga|sırt
+  etiket:
+    yazi: Bel ve sırt dikleştiriciler
+    nokta:
+    - 0.563
+    - 0.451
+    yer:
+    - 0.664
+    - 0.227
+anatomi_biceps:
+  aciklama: 'KAS ÇİZİMİ: pazı (biceps), önden; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: pazı|biceps|curl|\bkol
+  etiket:
+    yazi: Pazı
+    nokta:
+    - 0.517
+    - 0.504
+    yer:
+    - 0.68
+    - 0.499
+anatomi_brachialis:
+  aciklama: 'KAS ÇİZİMİ: pazının altında kalan dirsek bükücü (brachialis), önden, pazı kaldırılmış; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: pazı|dirse|\bkol|brachialis
+  etiket:
+    yazi: Pazı altı kas
+    nokta:
+    - 0.501
+    - 0.432
+    yer:
+    - 0.757
+    - 0.483
+anatomi_triceps:
+  aciklama: 'KAS ÇİZİMİ: arka kol (triceps), arkadan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: arka kol|triceps|\bkol
+  etiket:
+    yazi: Arka kol
+    nokta:
+    - 0.475
+    - 0.477
+    yer:
+    - 0.272
+    - 0.483
+anatomi_on_kol:
+  aciklama: 'KAS ÇİZİMİ: ön kolun bilek ve parmak bükücüleri, önden; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: ön kol|bile|tutuş|kavra|parma
+  etiket:
+    yazi: Ön kol
+    nokta:
+    - 0.469
+    - 0.389
+    yer:
+    - 0.637
+    - 0.387
+anatomi_karin:
+  aciklama: 'KAS ÇİZİMİ: düz karın kası (rectus abdominis), önden, üstündeki zar kaldırılmış; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: karın|karn|merkez|mekik|plank
+  etiket:
+    yazi: Karın kası
+    nokta:
+    - 0.435
+    - 0.309
+    yer:
+    - 0.165
+    - 0.323
+anatomi_yan_karin:
+  aciklama: 'KAS ÇİZİMİ: yan karın kası (dış oblik), çaprazdan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: karın|karn|oblik|merkez|plank|gövde
+  etiket:
+    yazi: Yan karın
+    nokta:
+    - 0.587
+    - 0.419
+    yer:
+    - 0.171
+    - 0.371
+anatomi_derin_karin:
+  aciklama: 'KAS ÇİZİMİ: karnı korse gibi saran en derin kas (transversus), çaprazdan, üstteki kaslar kaldırılmış; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: karın|karn|merkez|plank|nefes|gövde|\bbel
+  etiket:
+    yazi: Derin karın
+    nokta:
+    - 0.541
+    - 0.571
+    yer:
+    - 0.176
+    - 0.691
+anatomi_serratus:
+  aciklama: 'KAS ÇİZİMİ: kaburgaların yanındaki serratus, yandan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: testere|serratus|kürek|kaburga|omuz|omz
+  etiket:
+    yazi: Testere kası
+    nokta:
+    - 0.547
+    - 0.528
+    yer:
+    - 0.171
+    - 0.275
+anatomi_kalca:
+  aciklama: 'KAS ÇİZİMİ: büyük kalça kası (gluteus maximus), arkadan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: kalça|popo|glut
+  etiket:
+    yazi: Büyük kalça kası
+    nokta:
+    - 0.379
+    - 0.517
+    yer:
+    - 0.773
+    - 0.755
+anatomi_yan_kalca:
+  aciklama: 'KAS ÇİZİMİ: leğen kemiğini dengede tutan yan kalça kası (gluteus medius), yandan, büyük kalça kası kaldırılmış; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: kalça|leğen|denge|glut
+  etiket:
+    yazi: Yan kalça
+    nokta:
+    - 0.501
+    - 0.443
+    yer:
+    - 0.171
+    - 0.419
+anatomi_kalca_bukucu:
+  aciklama: 'KAS ÇİZİMİ: uyluğu yukarı çeken derin kas (iliopsoas), önden, karın kasları kaldırılmış; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: kalça|oturma|psoas|bükücü|fleksör
+  etiket:
+    yazi: Kalça bükücü
+    nokta:
+    - 0.376
+    - 0.501
+    yer:
+    - 0.171
+    - 0.595
+anatomi_ic_bacak:
+  aciklama: 'KAS ÇİZİMİ: iç bacak kasları (addüktörler), önden; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: iç bacak|kasık|kasığ|bacak|bacağ|addük
+  etiket:
+    yazi: İç bacak
+    nokta:
+    - 0.435
+    - 0.323
+    yer:
+    - 0.208
+    - 0.419
+anatomi_on_bacak:
+  aciklama: 'KAS ÇİZİMİ: ön bacak (quadriceps), önden; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: ön bacak|bacak|bacağ|squat|çömel|diz|quad
+  etiket:
+    yazi: Ön bacak
+    nokta:
+    - 0.605
+    - 0.579
+    yer:
+    - 0.784
+    - 0.579
+anatomi_arka_bacak:
+  aciklama: 'KAS ÇİZİMİ: arka bacak (hamstring), arkadan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: arka bacak|bacak|bacağ|hamstring|sprint|deadlift
+  etiket:
+    yazi: Arka bacak
+    nokta:
+    - 0.584
+    - 0.397
+    yer:
+    - 0.837
+    - 0.403
+anatomi_baldir:
+  aciklama: 'KAS ÇİZİMİ: baldırın dıştaki kası (gastrocnemius), arkadan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: baldır|bilek|bileğ|koş|zıpla
+  etiket:
+    yazi: Baldır
+    nokta:
+    - 0.64
+    - 0.56
+    yer:
+    - 0.813
+    - 0.563
+anatomi_alt_baldir:
+  aciklama: 'KAS ÇİZİMİ: baldırın alttaki geniş kası (soleus), arkadan, dıştaki kas kaldırılmış; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: baldır|bilek|bileğ|koş|yürü|soleus
+  etiket:
+    yazi: Derin baldır
+    nokta:
+    - 0.64
+    - 0.48
+    yer:
+    - 0.827
+    - 0.723
+anatomi_asil:
+  aciklama: 'KAS ÇİZİMİ: baldırı topuğa bağlayan Aşil tendonu, arkadan; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: aşil|tendon|topuk|topuğ|baldır
+  etiket:
+    yazi: Aşil tendonu
+    nokta:
+    - 0.669
+    - 0.363
+    yer:
+    - 0.827
+    - 0.579
+anatomi_kaval:
+  aciklama: 'KAS ÇİZİMİ: ayağı yukarı çeken kaval kemiği önündeki kas (tibialis anterior), önden; turuncu'
+  atif: Z-Anatomy'den uyarlandı (CC BY-SA 4.0)
+  kadraj:
+  - 0
+  - 0.18
+  - 1
+  - 0.82
+  kelime: kaval|bilek|bileğ|ayak|ayağ|tibialis
+  etiket:
+    yazi: Kaval önü
+    nokta:
+    - 0.648
+    - 0.349
+    yer:
+    - 0.859
+    - 0.355
 simge_beslenme:
   aciklama: 'SİMGE: tabak, beslenme konusu'
   atif: ''
@@ -29,8 +519,7 @@ simge_kupa:
   aciklama: 'SİMGE: kupa, yarışma ve genel spor konusu'
   atif: ''
 d_barfiks_omuz_yukari:
-  aciklama: 'DETAYLI barfiks arkadan: omuzlar yukarıda, dirsek bükülü, boyun kasları
-    vurgulu'
+  aciklama: 'DETAYLI barfiks arkadan: omuzlar yukarıda, dirsek bükülü, boyun kasları vurgulu'
   atif: ''
   kadraj:
   - 0.05
@@ -48,8 +537,7 @@ d_barfiks_omuz_yukari:
   dene:
   - d_barfiks_omuz_asagi
 d_barfiks_omuz_asagi:
-  aciklama: 'DETAYLI barfiks arkadan: kollar uzun, omuzlar aşağıda, kanat kasları
-    vurgulu'
+  aciklama: 'DETAYLI barfiks arkadan: kollar uzun, omuzlar aşağıda, kanat kasları vurgulu'
   atif: ''
   kadraj:
   - 0.1
