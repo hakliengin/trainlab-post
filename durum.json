@@ -1,5 +1,5 @@
 {
- "sayac": 8,
+ "sayac": 9,
  "offset": 984043196,
  "postlar": {
   "4": {
@@ -145,7 +145,7 @@
    "pmid": [
     "32077380"
    ],
-   "durum": "duzeltiliyor",
+   "durum": "gecildi",
    "post": {
     "konu": "Güçlenmek istediğin hareketi antrenmanın başında mı yapmalısın?",
     "kartlar": [
@@ -255,6 +255,129 @@
    "kart": 6,
    "tarih": "2026-12-23",
    "gosterildi": true
+  },
+  "9": {
+   "konu": "Güçlenmek istediğin hareketi antrenmanın başında mı yapmalısın?",
+   "pmid": [
+    "32077380"
+   ],
+   "durum": "bekliyor",
+   "post": {
+    "konu": "Güçlenmek istediğin hareketi antrenmanın başında mı yapmalısın?",
+    "kartlar": [
+     {
+      "tur": "kapak",
+      "etiket": "Güç",
+      "ust": "SQUAT'TA GÜÇ İÇİN",
+      "vurgu": "SIRA ÖNEMLİ Mİ?",
+      "alt": "Güçlenmek istediğin hareketi nereye koymalısın?",
+      "gorsel": "squat_yan_3_derin",
+      "dugme": "Salon arkadaşına gönder"
+     },
+     {
+      "tur": "hareket",
+      "etiket": "Sıra",
+      "baslik": "Squat'ta güçlenmek istiyorsan başa al",
+      "gorsel_1": "barbell_squat_yan_1_bas",
+      "gorsel_2": "barbell_squat_yan_2_son",
+      "metin": "Başta yapınca setlerde daha çok tekrar çıkarabilirsin. Gücün de en çok başa aldığın harekette artar.",
+      "puf": "Hedefin squat ise antrenmanın ilk hareketi o olsun."
+     },
+     {
+      "tur": "foto",
+      "etiket": "Kol",
+      "baslik": "Dambıl curl'de güç istiyorsan öne al",
+      "gorsel": "dambil_curl_on_3_yukari",
+      "metin": "Küçük kas hareketinde de kural aynı: curl'de güçlenmek istiyorsan onu büyük hareketlerden önce yap."
+     },
+     {
+      "tur": "madde",
+      "etiket": "Yöntem",
+      "baslik": "Güç için hareket sıranı 3 adımda kur",
+      "maddeler": [
+       {
+        "ad": "Hareketini seç",
+        "metin": "En çok güçlenmek istediğin hareketi belirle."
+       },
+       {
+        "ad": "En başa yaz",
+        "metin": "Antrenmana onunla başla, setlerini diğerlerinden önce bitir."
+       },
+       {
+        "ad": "Kalanını sırala",
+        "metin": "Önem sırana göre diz; büyük kas hareketi önde olmak zorunda değil."
+       }
+      ]
+     },
+     {
+      "tur": "foto",
+      "etiket": "Kas",
+      "baslik": "Kas büyütmek için sıra şart değil",
+      "gorsel": "leg_press_yan_2_bukulu",
+      "metin": "Büyük ya da küçük kas hareketiyle başlaman benzer kas gelişimi sağlayabilir. Sıra asıl güçte fark yaratır."
+     },
+     {
+      "tur": "kapanis",
+      "etiket": "Özet",
+      "baslik": "Evet, güç istediğin hareketi ilk yap",
+      "satirlar": [
+       "Güçlenmek istediğin hareketi antrenmanda ilk yap.",
+       "Diğer hareketleri senin için önem sırasına göre diz.",
+       "Amacın yalnız kas büyütmekse sıra pek fark etmeyebilir."
+      ],
+      "metin": "Sıradaki antrenmanına güçlenmek istediğin hareketle başla.",
+      "gonder": "Salon arkadaşına gönder",
+      "kaydet": "Kaydet, antrenmandan önce sıranı kur"
+     }
+    ],
+    "iddialar": [
+     {
+      "iddia": "Güç artışı antrenmanın başında yapılan hareketlerde en büyük olur.",
+      "pmid": "32077380",
+      "alinti": "In conclusion, increases in muscular strength are the largest in the exercises performed at the beginning of an exercise session."
+     },
+     {
+      "iddia": "Hareket başta yapılınca setlerde toplam tekrar daha fazla olur.",
+      "pmid": "22292516",
+      "alinti": "Generally, with relevance to acute responses, a key finding was that exercise order affects repetition performance over multiple sets, indicating that the total repetitions, and thus the volume, is greater when an exercise is placed at the beginning of an RT session, regardless of the relative amount of muscle mass involved."
+     },
+     {
+      "iddia": "Tek eklemli küçük hareketlerde (curl) güç için o hareketle başlamak daha iyidir.",
+      "pmid": "32077380",
+      "alinti": "However, there was a difference between the MJ-to-SJ and SJ-to-MJ orders for strength gains in the MJ exercises, favouring starting the exercise session with MJ exercises (ES = 0.32; p = 0.034), and the strength gains in the SJ exercises, favouring starting the exercise session with SJ exercises (ES = -0.58; p = 0.032)."
+     },
+     {
+      "iddia": "Hareketler, kas büyüklüğüne bakılmadan hedefteki önem sırasına göre dizilebilir.",
+      "pmid": "22292516",
+      "alinti": "Additionally, based on strength and hypertrophy (i.e. muscle thickness and volume) effect-size data, the research suggests that exercises be ordered based on priority of importance as dictated by the training goal of a programme, irrespective of whether the exercise involves a relatively large or small muscle group."
+     },
+     {
+      "iddia": "Kas büyümesi için büyük ya da küçük hareketle başlamak benzer sonuç verebilir.",
+      "pmid": "32077380",
+      "alinti": "For muscle hypertrophy, our meta-analysis indicated that both MJ-to-SJ and SJ-to-MJ EOs may produce similar results."
+     }
+    ],
+    "aciklama": "Güçlenmek istediğin hareketi en sona bırakıyorsan sıranı değiştirmeyi dene. Güç artışı, antrenmanın başında yaptığın hareketlerde daha büyük oluyor.\n\nBu squat için de dambıl curl için de geçerli. Önce hedefini seç, onu ilk sıraya yaz, kalanları senin için ne kadar önemli olduklarına göre diz.\n\nHedefin yalnızca kas büyütmekse sırada daha esnek olabilirsin.\n\nSenin güçlenmek istediğin hareket hangisi? Yorumlara yaz.\n\nKaynaklar:\n• Nunes ve ark. (2021). What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy? A systematic review and meta-analysis. Eur J Sport Sci. doi:10.1080/17461391.2020.1733672\n• Simão ve ark. (2012). Exercise order in resistance training. Sports Med. doi:10.2165/11597240-000000000-00000\n\n#antrenman #kuvvetantrenmanı #squat #fitness #güç #sporsalonu #trainlab",
+    "etiketler": [
+     "#antrenman",
+     "#kuvvetantrenmanı",
+     "#squat",
+     "#fitness",
+     "#güç",
+     "#sporsalonu",
+     "#trainlab"
+    ],
+    "eksik_gorsel": "",
+    "degisiklik": "Son karta sorunun cevabını veren bir başlık ekledim ve üç satırı, önceki kartları özetleyen tam cümlelerle değiştirdim.",
+    "yapilamadi": "",
+    "stil": {}
+   },
+   "kart": 6,
+   "tarih": "2026-12-23",
+   "gosterildi": false,
+   "eski": "8",
+   "degisiklik": "Son karta sorunun cevabını veren bir başlık ekledim ve üç satırı, önceki kartları özetleyen tam cümlelerle değiştirdim.",
+   "yapilamadi": ""
   }
  },
  "oneriler": {
@@ -278,11 +401,12 @@
     "32077380"
    ],
    "gun": "",
-   "durum": "sirada",
+   "durum": "hazir",
    "deneme": 1,
    "eski": "8",
    "eski_durum": "bekliyor",
-   "not": "Yalnız son kartı (6. kart) değiştir: baslik alanını doldur (postun sorusunun cevabı), satirlar yarım laf yerine 3 tam cümle olsun; öbür kartlardaki bilgiyi özetlesin, yeni bilgi ekleme."
+   "not": "Yalnız son kartı (6. kart) değiştir: baslik alanını doldur (postun sorusunun cevabı), satirlar yarım laf yerine 3 tam cümle olsun; öbür kartlardaki bilgiyi özetlesin, yeni bilgi ekleme.",
+   "post": "9"
   },
   {
    "konu": "Ormanda Koşmak Neden Daha Verimli?",
