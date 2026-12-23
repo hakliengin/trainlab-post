@@ -107,7 +107,7 @@ def isle(d: dict, u: dict) -> None:
             p["durum"] = "onayli"
             if not AYAR["paylasim_acik"]:
                 return                                     # paylas() adımı bu çalışmada teslim eder
-            return soyle(f"Post {no} onaylandı. Sırası gelince paylaşacağım.")
+            return soyle(f"Post {no} onaylandı. " + (f"Saat {AYAR['paylasim_saati']} gibi paylaşacağım." if d["son_paylasim"] != simdi().date().isoformat() and f"{simdi():%H:%M}" < AYAR["paylasim_saati"] else "Sırası gelince paylaşacağım."))
         if komut == "gec":
             p["durum"] = "gecildi"
             return soyle(f"Post {no} reddedildi, paylaşılmayacak.")
@@ -153,7 +153,7 @@ def isle(d: dict, u: dict) -> None:
             mola = d.get("gemini_bekle", "")
             soyle("Tamam, yalnız istediğin yeri değiştiriyorum. " + (f"Gemini şu an molada, {mola[11:16]} gibi başlarım." if simdi().isoformat() < mola else "Birkaç dakika sürebilir."))
     elif yazi in ("/start", "/yardim"):
-        soyle("Her sabah konu öneririm, onayladığın postlardan her gün 1 tanesini 19:00'dan sonra paylaşırım. Kendi konun için: /konu <konu>. Yeni tarama: /tara. Bekleyenler: /durum. Değiştirmek için ✏️ Değiştir'e bas ya da posta yanıt yaz. Bilgisayarda üretilecek görseller: /gorseller. Claude'a şema çizdir: /sema <ne çizilsin>")
+        soyle("Her sabah konu öneririm; seçmezsen birini kendim seçip postu hazırlar, onayına gönderirim. Onayladığın postlardan her gün 1 tanesini " + AYAR["paylasim_saati"] + "'da paylaşırım. Kendi konun için: /konu <konu>. Yeni tarama: /tara. Bekleyenler: /durum. Değiştirmek için ✏️ Değiştir'e bas ya da posta yanıt yaz. Bilgisayarda üretilecek görseller: /gorseller. Claude'a şema çizdir: /sema <ne çizilsin>")
 
 
 # ---------------------------------------------------------------- adımlar
@@ -198,6 +198,42 @@ def konu_oner(d: dict) -> None:
         f"{i}. {k['konu']}\n{k['neden']}\nPüf noktası: {k['puf']}\n🔬 {k['makale']['kaynak']}\n  {k['makale']['adres']}\n" + "\n".join(f"• {b['tur']}, {b['kim']} ({b['olcu']})\n  {b['adres']}" for b in k["dayanak"])
         for i, k in enumerate(konular, 1)) + (f"\n\nOkunamayan: {', '.join(bozuk)}" if bozuk else ""),
           [[{"text": f"{i}. konu", "callback_data": f"konu:{no}"}] for i, no in enumerate(d["oneriler"], 1)])
+
+
+def otomatik_sec(d: dict) -> None:
+    """Kullanıcı seçmese de her gün bir post hazır olsun: elde post yoksa öneri listesinin ilk konusu sıraya girer."""
+    t, gun = simdi(), simdi().date().isoformat()
+    if not AYAR["otomatik_konu"] or not AYAR["konu_saati"] <= t.hour < 22:
+        return
+    if any(p["durum"] in ("bekliyor", "onayli", "duzeltiliyor") for p in d["postlar"].values()) or any(k["durum"] == "sirada" for k in d["konular"]):
+        return
+    if sum(k.get("oto") == gun for k in d["konular"]) >= AYAR["otomatik_gunluk"]:
+        return
+    if not d["oneriler"]:
+        if d.get("oto_tara") != gun:                       # öneri kalmadı: günde bir kez yeniden tara
+            d["oto_tara"], d["tara_simdi"] = gun, True
+            konu_oner(d)
+        if not d["oneriler"]:
+            return
+    o = d["oneriler"].pop(next(iter(d["oneriler"])))
+    d["konular"].append({"konu": o["konu"], "pmid": o["pmid"], "gun": "", "oto": gun, "durum": "sirada", "deneme": 0})
+    durum_yaz(d)
+    soyle(f"✍️ Bu konuyu ben seçtim, postu hazırlıyorum: {o['konu']}")
+
+
+def aksam_kontrol(d: dict) -> None:
+    """Son hazırlık saatinde günde bir kez: onay bekleyen var mı, hiç post yoksa neden yok."""
+    t, gun = simdi(), simdi().date().isoformat()
+    if f"{t:%H:%M}" < AYAR["son_hazirlik"] or t.weekday() not in AYAR["paylasim_gunleri"] or d.get("hatirlatma") == gun or d["son_paylasim"] == gun:
+        return
+    if any(p["durum"] == "onayli" for p in d["postlar"].values()):
+        return
+    d["hatirlatma"] = gun
+    bek = [i for i, p in d["postlar"].items() if p["durum"] == "bekliyor"]
+    if bek:
+        return soyle(f"⏰ Post {bek[0]} onayını bekliyor: {d['postlar'][bek[0]]['konu']}\nOnaylarsan {AYAR['paylasim_saati']}'da paylaşırım; daha geç onaylarsan onaydan hemen sonra.")
+    son = next((k for k in reversed(d["konular"]) if k["durum"] in ("sirada", "olmadi")), None)
+    soyle("⏰ Bugünkü post henüz hazır değil. " + (f"Üzerinde olduğum konu: {son['konu']}." if son and son["durum"] == "sirada" else f"Son denediğim konu olmadı: {son['konu']}." if son else "Taramadan uygun konu çıkmadı.") + " Hazır olunca gönderirim.")
 
 
 def post_hazirla(d: dict) -> None:
@@ -309,15 +345,11 @@ def paylas(d: dict) -> None:
                 durum_yaz(d)
         return
     t = simdi()
-    if (t.weekday() not in AYAR["paylasim_gunleri"] or t.hour < AYAR["paylasim_saati"]
+    if (t.weekday() not in AYAR["paylasim_gunleri"] or f"{t:%H:%M}" < AYAR["paylasim_saati"]
             or d["son_paylasim"] == t.date().isoformat()):
         return
     pid = next((i for i, p in d["postlar"].items() if p["durum"] == "onayli"), None)
     if not pid:
-        n = sum(p["durum"] == "bekliyor" for p in d["postlar"].values())
-        if n and d.get("hatirlatma") != t.date().isoformat():  # günde bir kez
-            d["hatirlatma"] = t.date().isoformat()
-            soyle(f"Bugün paylaşacak onaylı post yok. {n} post onayını bekliyor.")
         return
     p, uid = d["postlar"][pid], os.environ["IG_USER_ID"]
     ad = ig("GET", uid, fields="username").get("username")
@@ -345,8 +377,8 @@ def main() -> int:
     if d.get("ara") and not bekliyor:                      # yarım kalan işin cevapları: kaldığı yerden sür
         ortak.ARA.update(json.loads(dosya_oku("ara.json") or b"{}"))
         d["ara"] = False
-    for ad, f in (("telegram", telegram_oku), ("arşiv", arsiv), ("konu", konu_oner), ("post", post_hazirla), ("onay", goster), ("paylaşım", paylas)):
-        if ad in ("konu", "post") and simdi().isoformat() < d.get("gemini_bekle", ""):
+    for ad, f in (("telegram", telegram_oku), ("arşiv", arsiv), ("konu", konu_oner), ("seçim", otomatik_sec), ("post", post_hazirla), ("onay", goster), ("akşam", aksam_kontrol), ("paylaşım", paylas)):
+        if ad in ("konu", "seçim", "post") and simdi().isoformat() < d.get("gemini_bekle", ""):
             continue
         try:
             f(d)
@@ -396,7 +428,10 @@ def nobet(sure: float = 300 * 60, ara: float = 15 * 60) -> None:
             print("  ! tur 40 dakikada bitmedi, sıradakine geçildi", flush=True)
         if yeni:
             time.sleep(5)                                  # bot mesajı okuyamadıysa boşa hızlı dönme
-        sonraki = time.time() + ara
+        t = simdi()
+        sa, dk = map(int, AYAR["paylasim_saati"].split(":"))
+        kalan = (t.replace(hour=sa, minute=dk, second=5) - t).total_seconds()
+        sonraki = time.time() + (kalan if 0 < kalan < ara else ara)      # paylaşım saatinde tam vaktinde uyan
 
 
 if __name__ == "__main__":

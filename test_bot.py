@@ -3,9 +3,9 @@ import copy, datetime as dt, json, os, sys, tempfile
 from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 os.environ.update(TELEGRAM_BOT_TOKEN="x", TELEGRAM_CHAT_ID="1", IG_USER_ID="9", IG_ACCESS_TOKEN="x", YEREL_VERI=tempfile.mkdtemp())
-os.environ.pop("GH_TOKEN", None)
+os.environ.pop("GH_TOKEN", None); os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN", None)   # test gerçek Claude'a gitmesin
 import bot, metin, ortak, tara
-ortak.AYAR["paylasim_acik"] = False                       # önce teslim yolu, aşağıda paylaşım yolu sınanır
+ortak.AYAR["paylasim_acik"] = False; ortak.AYAR["otomatik_konu"] = False                       # önce teslim yolu, aşağıda paylaşım yolu sınanır
 bot.CIKTI = Path(tempfile.mkdtemp())
 AN = [dt.datetime(2026, 12, 28, 10)]                       # pazartesi
 bot.simdi = lambda: AN[0]
@@ -55,11 +55,11 @@ gelen(f"duzelt:{p2}"); gelen(text="kapağı kısalt"); bot.main(); d = D(); p3 =
 kontrol("düzeltme notu + eski sürüm gitti", YAZILAN[-1][1:] == ("kapağı kısalt", True) and d["postlar"][p2]["durum"] == "gecildi")
 gelen(f"onay:{p2}"); bot.main(); kontrol("eski sürüm onaylanamaz", D()["postlar"][p2]["durum"] == "gecildi")
 ortak.AYAR["paylasim_acik"] = True
-gelen(f"onay:{p3}"); bot.main(); kontrol("19:00 öncesi paylaşmadı", yayin() == 0)
-AN[0] = dt.datetime(2026, 12, 29, 19, 5); HESAP[0] = "baskahesap"; kod = bot.main()
+gelen(f"onay:{p3}"); bot.main(); kontrol("20:30 öncesi paylaşmadı", yayin() == 0)
+AN[0] = dt.datetime(2026, 12, 29, 20, 35); HESAP[0] = "baskahesap"; kod = bot.main()
 kontrol("yanlış hesapta durdu", yayin() == 0 and kod == 1 and D()["postlar"][p3]["durum"] == "onayli")
-HESAP[0] = "trainlabtr"; bot.main(); bot.main(); kontrol("salı 19:00 bir kez paylaştı", yayin() == 1 and D()["postlar"][p3]["durum"] == "paylasildi")
-gelen(text="/konu x"); bot.main(); p4 = list(D()["postlar"])[-1]; gelen(f"onay:{p4}"); AN[0] = dt.datetime(2027, 1, 1, 19, 5); HATA["yayin"] = 1
+HESAP[0] = "trainlabtr"; bot.main(); bot.main(); kontrol("salı 20:30 bir kez paylaştı", yayin() == 1 and D()["postlar"][p3]["durum"] == "paylasildi")
+gelen(text="/konu x"); bot.main(); p4 = list(D()["postlar"])[-1]; gelen(f"onay:{p4}"); AN[0] = dt.datetime(2027, 1, 1, 20, 35); HATA["yayin"] = 1
 try: bot.main()
 except KeyboardInterrupt: pass
 HATA.clear(); n = yayin(); bot.main(); kontrol("yarıda kesilen paylaşım tekrar denenmedi", yayin() == n and D()["postlar"][p4]["durum"] == "belirsiz")
@@ -91,6 +91,13 @@ for ad, g in bot.cizim.GORSELLER.items():                  # her fotoğraf her k
     assert all(b in bot.cizim.GORSELLER for b in g.get("dene", [])), ad
 kontrol("bütün görseller yerinde", True)
 P = copy.deepcopy(ORNEK); P["iddialar"] = [i]; P["kartlar"][2] = {"tur": "anatomi", "etiket": "a", "baslik": "Sinir", "gorsel": "anatomi_lat", "metin": "beyin"}; kontrol("ilgisiz anatomi yakalandı", any("ilgisiz" in x for x in metin.denetle(P, K)))
+P = copy.deepcopy(ORNEK); P["iddialar"] = [i]
+for ad, g in bot.cizim.GORSELLER.items():                  # her kas çizimi kendi adıyla kabul edilir, karta sığar
+    if ad.startswith("anatomi_"):
+        x = kart(tur="anatomi", etiket="a", baslik=g["etiket"]["yazi"], gorsel=ad, metin="Turuncu yer.")
+        assert x == [], (ad, x)
+kontrol("bütün kas çizimleri kendi kasıyla geçti", sum(a.startswith("anatomi_") for a in bot.cizim.GORSELLER) >= 29)
+kontrol("yanlış kas çizimi yakalandı", any("ilgisiz" in x for x in kart(tur="anatomi", etiket="a", baslik="Baldır", gorsel="anatomi_gogus", metin="Koşarken iter.")))
 import datetime as _dt
 class G(_dt.date):
     n = 0
@@ -132,16 +139,32 @@ kontrol("alıntı numaradan kopyalandı, uydurma silindi", [x["alinti"] for x in
 # her gün 1 post: 3 onaylı post 3 ayrı günde çıkar; onaysız günde yalnız hatırlatma
 S = {"sayac": 90, "offset": 10**6, "postlar": {str(n): {"konu": f"k{n}", "durum": "onayli", "post": copy.deepcopy(ORNEK), "kart": len(ORNEK["kartlar"]), "tarih": "", "gosterildi": True} for n in (91, 92, 93)}, "oneriler": {}, "konular": [], "son_konu": "", "son_paylasim": ""}
 S["postlar"]["94"] = {**S["postlar"]["93"], "durum": "bekliyor"}
-for n in (91, 92, 93):
+for n in (91, 92, 93, 94, 95):
     bot.cizim.ciz(ORNEK, bot.CIKTI / str(n))
 bot.durum_yaz = lambda d: None
 once = yayin(); say = []
 for g in (4, 5, 6, 7):                                     # pazartesi-perşembe, günde iki çalışma
-    for dk in (5, 20):
-        AN[0] = dt.datetime(2027, 1, g, 19, dk); bot.paylas(S)
+    for dk in (31, 46):
+        AN[0] = dt.datetime(2027, 1, g, 20, dk); bot.paylas(S)
     say.append(yayin() - once)
 kontrol("her gün tam 1 post", say == [1, 2, 3, 3])
-kontrol("onaysız post çıkmadı, bir kez hatırlatıldı", S["postlar"]["94"]["durum"] == "bekliyor" and sum("onayını bekliyor" in v.get("text", "") for _, v in GIDEN) == 1)
+kontrol("onaysız post çıkmadı", S["postlar"]["94"]["durum"] == "bekliyor")
+# akşam düzeni: 18:00'de haber, 20:30'da paylaşım, geç onay aynı akşam çıkar
+def haber(s, dk): AN[0] = dt.datetime(2027, 1, 8, s, dk); n = len(GIDEN); bot.aksam_kontrol(S); return [v["text"] for _, v in GIDEN[n:]]
+kontrol("18:00 öncesi susuyor", haber(17, 59) == []); kontrol("18:00'de onay hatırlatıldı", "onayını bekliyor" in haber(18, 1)[0]); kontrol("ikinci kez hatırlatmadı", haber(18, 16) == [])
+AN[0] = dt.datetime(2027, 1, 8, 20, 31); once = yayin(); bot.paylas(S); S["postlar"]["94"]["durum"] = "onayli"; AN[0] = dt.datetime(2027, 1, 8, 21, 10); bot.paylas(S); kontrol("21:10'da onaylanan aynı akşam çıktı", yayin() == once + 1)
+AN[0] = dt.datetime(2027, 1, 9, 20, 29); S["postlar"]["95"] = {**S["postlar"]["93"], "durum": "onayli"}; bot.paylas(S); kontrol("20:29'da paylaşmadı", yayin() == once + 1)
+# kimse seçmese de post hazırlanır
+def oto(**k): return {"sayac": 5, "offset": 0, "postlar": {}, "oneriler": {"4": {"konu": "ilk", "pmid": ["1"]}, "5": {"konu": "ikinci", "pmid": ["2"]}}, "konular": [], "son_konu": "2027-01-09", "son_paylasim": "", **k}
+ortak.AYAR["otomatik_konu"] = True; AN[0] = dt.datetime(2027, 1, 9, 10); O = oto(); bot.otomatik_sec(O)
+kontrol("bot konuyu kendisi seçti", [(k["konu"], k["pmid"]) for k in O["konular"]] == [("ilk", ["1"])] and list(O["oneriler"]) == ["5"])
+bot.otomatik_sec(O); kontrol("sırada konu varken ikinciyi seçmedi", len(O["konular"]) == 1)
+O["konular"][0]["durum"] = "olmadi"; bot.otomatik_sec(O); kontrol("olmayan konunun yerine sıradaki geldi", O["konular"][-1]["konu"] == "ikinci")
+O = oto(postlar={"1": {"durum": "bekliyor", "konu": "x"}}); bot.otomatik_sec(O); kontrol("onay bekleyen varken seçmedi", not O["konular"])
+AN[0] = dt.datetime(2027, 1, 9, 23); O = oto(); bot.otomatik_sec(O); kontrol("gece seçmedi", not O["konular"])
+AN[0] = dt.datetime(2027, 1, 9, 10); O = oto(konular=[{"konu": "x", "durum": "olmadi", "oto": "2027-01-09"}] * 4); bot.otomatik_sec(O); kontrol("günlük deneme sınırı", len(O["konular"]) == 4)
+O = oto(oneriler={}); TARA = bot.konu_oner; CAG = []; bot.konu_oner = lambda d: CAG.append(1); bot.otomatik_sec(O); bot.otomatik_sec(O); bot.konu_oner = TARA; kontrol("öneri bitince günde bir kez yeniden taradı", len(CAG) == 1)
+ortak.AYAR["otomatik_konu"] = False
 ONCE = len(GIDEN); S["postlar"] = {str(n): {"konu": "k", "durum": "onayli"} for n in range(5)}; AN[0] = dt.datetime(2027, 1, 8, 10); bot.konu_oner(S)
 kontrol("stok doluyken konu önermedi", len(GIDEN) == ONCE)
 # uymayan görsel kartı düşürmez, metin aynı kalır
@@ -273,6 +296,17 @@ os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN"); P = {"kartlar": [dict(SK)]}; sema.tam
 os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = "x"; CEVAP = [IYI, '{"sorunlar": []}']
 bot.isle({}, {"message": {"chat": {"id": 1}, "text": "/sema kuvvet %8 arttı"}}); kontrol("/sema çizimi Telegram'a gitti", GIDEN[-1][0] == "sendPhoto")
 os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN"); bot.isle({}, {"message": {"chat": {"id": 1}, "text": "/sema x"}}); kontrol("anahtarsız /sema açıkça söyledi", "bağlı değil" in GIDEN[-1][1]["text"])
+# metni Claude yazar; olmazsa Gemini, ikisi de yoksa bekler
+os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = "x"; GEM = metin.gemini; ortak.ARA.clear(); metin.CLAUDE["hata"] = 0
+def yok(*a, **k): raise ortak.GeminiYok("yok")
+def bozuk(*a, **k): raise sema.CizilemediHatasi("limit")
+metin.gemini = yok; sema._sor = lambda *a, **k: 'İşte:\n```json\n{"a": 1}\n```'
+kontrol("metni Claude yazdı", metin.zeka("i1") == {"a": 1}); kontrol("Gemini yokken küçük işi de Claude yaptı", metin.zeka("i2", hafif=True) == {"a": 1})
+sema._sor = bozuk; metin.gemini = lambda *a, **k: {"g": 1}; kontrol("Claude yokken Gemini yazdı", metin.zeka("i3") == {"g": 1}); kontrol("yarım işin cevabı saklandı", metin.zeka("i1") == {"a": 1})
+metin.gemini = yok
+try: metin.zeka("i4"); kontrol("ikisi de yokken bekledi", False)
+except ortak.GeminiYok: kontrol("ikisi de yokken bekledi", True)
+metin.gemini = GEM; metin.CLAUDE["hata"] = 0; os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN")
 # görsel isteği: Telegram'da numarayla sorulur, üretilince listeden düşer
 S = {"sayac": 300, "offset": 0, "postlar": {}, "oneriler": {}, "konular": [{"konu": "z", "pmid": [], "gun": "", "durum": "sirada", "deneme": 0}], "son_konu": "", "son_paylasim": ""}
 metin.yaz = lambda *a, **k: {**copy.deepcopy(ORNEK), "eksik_gorsel": "kettlebell swing, yandan"}

@@ -10,7 +10,10 @@ odak: >
 hesap: trainlabtr              # paylaşmadan önce anahtarın gerçekten bu hesaba ait olduğu kontrol edilir
 paylasim_acik: true            # false: onaylanan post Telegram'a teslim edilir, elle paylaşılır. true: bot paylaşır
 paylasim_gunleri: [0, 1, 2, 3, 4, 5, 6]   # her gün 1 post; 0 = pazartesi
-paylasim_saati: 19             # Türkiye saati
+paylasim_saati: "20:30"        # Türkiye saati, tırnak şart; geç onaylanan post aynı akşam onaylanınca çıkar
+son_hazirlik: "18:00"          # o günün postu en geç bu saatte onayda olmalı; değilse sebebiyle haber verir
+otomatik_konu: true            # konu seçilmezse bot listeden kendisi seçer ve postu hazırlar
+otomatik_gunluk: 4             # reddedilen ya da yazılamayan konu yerine günde en çok bu kadar yenisini dener
 konu_saati: 9                  # her sabah konu önerisi
 gunluk_secim: 2                # günde en çok kaç konu seçilir (1 bugün, 1 yedek)
 stok_siniri: 5                 # bekleyen + onaylı post bu sayıya ulaşınca yeni konu önerilmez
