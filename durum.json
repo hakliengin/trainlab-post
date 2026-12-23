@@ -374,7 +374,7 @@
    },
    "kart": 6,
    "tarih": "2026-12-23",
-   "gosterildi": false,
+   "gosterildi": true,
    "eski": "8",
    "degisiklik": "Son karta sorunun cevabını veren bir başlık ekledim ve üç satırı, önceki kartları özetleyen tam cümlelerle değiştirdim.",
    "yapilamadi": ""
