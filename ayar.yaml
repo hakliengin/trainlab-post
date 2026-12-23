@@ -12,8 +12,8 @@ paylasim_acik: true            # false: onaylanan post Telegram'a teslim edilir,
 paylasim_gunleri: [0, 1, 2, 3, 4, 5, 6]   # her gün 1 post; 0 = pazartesi
 paylasim_saati: "20:30"        # Türkiye saati, tırnak şart; geç onaylanan post aynı akşam onaylanınca çıkar
 son_hazirlik: "18:00"          # o günün postu en geç bu saatte onayda olmalı; değilse sebebiyle haber verir
-otomatik_konu: true            # konu seçilmezse bot listeden kendisi seçer ve postu hazırlar
-otomatik_gunluk: 4             # reddedilen ya da yazılamayan konu yerine günde en çok bu kadar yenisini dener
+konu_hatirlat: "14:00"         # konuyu kullanıcı seçer; bu saatte hâlâ seçilmediyse liste bir kez daha gider
+ek_tarama: 3                   # listede konu kalmayınca günde en çok bu kadar kendiliğinden yeniden tarar
 konu_saati: 9                  # her sabah konu önerisi
 gunluk_secim: 2                # günde en çok kaç konu seçilir (1 bugün, 1 yedek)
 stok_siniri: 5                 # bekleyen + onaylı post bu sayıya ulaşınca yeni konu önerilmez
@@ -27,6 +27,16 @@ uretilen_gorseller: []         # bilgisayarda üretilip gorseller/ içine konan 
 
 # Yapılan postlar bot tarafından ayrıca hatırlanır; burası elle eklenenler
 yapilan_postlar: [barfiks mi lat pulldown mı, omuz kası atlası, vaktin yok mu haftada 1 saat, barfikste 3 hata]
+konu_adet: 5                   # listede en çok kaç konu olsun
+# YouTube'da videosu yapılan konular: aynısı önerilmez, içinden ayrı ve spesifik bir nokta önerilebilir. Yeni video bitince buraya eklenir.
+yapilan_videolar: [triceps açısı ve uzun baş, squat ön bacağın tamamını büyütür mü (rektus femoris), koşuda mesafe artışı yüzde 10 kuralı, yarım tekrar, şekeri bırakmak,
+  setler arası dinlenme süresi, serratus ve kürek kemiği, koşu temposu ve adım sıklığı, kahve mi pre-workout mu, biceps kablo mu serbest ağırlık mı, ağır kilo mu hafif kilo mu,
+  dead hang, 30 gün dead hang, tekrar hızı yavaş mı hızlı mı, protein tozu şişirir mi, ağırlık öncesi ısınma, vaktin yok mu haftada 1 saat, esneklik, vücut geliştirmede değişen gerçekler,
+  row ve pulldown'da geriye yatma, hipertrofi a'dan z'ye, zayıflamak için 5 şey, sırt antrenmanı, squatta diz parmak ucunu geçer mi, ekmeği bırakmak, kuvvet mi kas mı,
+  lateral raise nasıl yapılır, face pull nasıl yapılır, shoulder press nasıl yapılır, bench press nasıl yapılır, eğimli bantta yürüyüş, x bacak, hip thrust tepede bekleme, teknik tükeniş,
+  safra kesesi ve hızlı kilo verme, kilo vermenin dize etkisi, 100 kalori, antrenmana ara verince kas kaybı, bench mi şınav mı, deadlift nasıl yapılır, dips nasıl yapılır, curl nasıl yapılır,
+  romanian deadlift nasıl yapılır, wall sit ve tansiyon, leg curl yüzüstü mü oturarak mı, uzun oturmanın zararı, arnold'un pazı tarzı, lee haney ve curl, kaslı olmak ve atletik olmak, piramit set,
+  kemiklerin yenilenmesi, 1 kilo yağ için kaç adım, barfikste 3 hata, squat derinliği, uyurken kilo verme, oturarak mı ayakta mı baldır, buz banyosu ve soğuk uygulama, indirme fazı (negatif tekrar), row tutuş genişliği, antrenman ve alkol]
 
 # Konular bu taramadan çıkar. Hesap eklemek/çıkarmak için yalnız bu listeleri değiştir.
 tarama:

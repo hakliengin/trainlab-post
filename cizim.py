@@ -286,7 +286,8 @@ def anatomi(k):
 def sayi(k):
     a, _ = blok(KENAR, 170, EN, 170, k["baslik"], 66, 44, TXT, "black", 1.12)
     b, h = blok(KENAR, 420, EN, 280, k["sayi"], 230, 90, ACC, "black", 1.1)
-    return a + b + blok(KENAR, 760, EN, 420, k["metin"], 48, 32, ACIK, ara=1.4)[0]
+    c = blok(KENAR, 420 + h + 34, EN, 84, k["birim"], 56, 34, TXT, "bold")[0] if k.get("birim") else ""   # sayının neyin sayısı olduğu
+    return a + b + c + blok(KENAR, 830, EN, 360, k["metin"], 48, 32, ACIK, ara=1.4)[0]
 
 
 def madde(k):

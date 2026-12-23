@@ -90,14 +90,19 @@ def isle(d: dict, u: dict) -> None:
         except RuntimeError:
             pass                                           # geç kalmış düğme cevabı işi durdurmasın
         komut, _, no = q.get("data", "").partition(":")
-        if komut == "konu" and no in d["oneriler"]:
+        if komut == "tara":
+            d["tara_simdi"] = True
+            return soyle("Yeni konular arıyorum, birazdan gönderirim.")
+        if komut == "konu" and no not in d["oneriler"]:
+            return soyle("Bu konu artık listede değil; ya seçildi ya da liste yenilendi. En son gönderdiğim listeden seç ya da /tara yaz.")
+        if komut == "konu":
             gun = simdi().date().isoformat()
-            if sum(k.get("gun") == gun for k in d["konular"]) >= AYAR["gunluk_secim"]:
+            if sum(k.get("gun") == gun and k["durum"] != "olmadi" and d["postlar"].get(k.get("post"), {}).get("durum") != "gecildi" for k in d["konular"]) >= AYAR["gunluk_secim"]:
                 return soyle(f"Bugün {AYAR['gunluk_secim']} konu seçildi. Fazlası için /konu yazabilirsin.")
             o = d["oneriler"].pop(no)
             konu = o["konu"]
             d["konular"].append({"konu": konu, "pmid": o["pmid"], "gun": gun, "durum": "sirada", "deneme": 0})
-            return soyle(f"Sıraya aldım: {konu}")
+            return soyle(f"Sıraya aldım, hazırlıyorum: {konu}")
         p = d["postlar"].get(no)
         if p and p["durum"] == "duzeltiliyor":
             return soyle(f"Post {no} üzerinde istediğin değişikliği yapıyorum, yeni halini göndereceğim.")
@@ -110,6 +115,8 @@ def isle(d: dict, u: dict) -> None:
             return soyle(f"Post {no} onaylandı. " + (f"Saat {AYAR['paylasim_saati']} gibi paylaşacağım." if d["son_paylasim"] != simdi().date().isoformat() and f"{simdi():%H:%M}" < AYAR["paylasim_saati"] else "Sırası gelince paylaşacağım."))
         if komut == "gec":
             p["durum"] = "gecildi"
+            if not any(x["durum"] in ("bekliyor", "onayli", "duzeltiliyor") for x in d["postlar"].values()) and not any(k["durum"] == "sirada" for k in d["konular"]):
+                d["sectir"] = "Yerine yeni bir konu seçelim. "
             return soyle(f"Post {no} reddedildi, paylaşılmayacak.")
         if komut == "duzelt":
             d["duzelt_bekleyen"] = no
@@ -153,7 +160,7 @@ def isle(d: dict, u: dict) -> None:
             mola = d.get("gemini_bekle", "")
             soyle("Tamam, yalnız istediğin yeri değiştiriyorum. " + (f"Gemini şu an molada, {mola[11:16]} gibi başlarım." if simdi().isoformat() < mola else "Birkaç dakika sürebilir."))
     elif yazi in ("/start", "/yardim"):
-        soyle("Her sabah konu öneririm; seçmezsen birini kendim seçip postu hazırlar, onayına gönderirim. Onayladığın postlardan her gün 1 tanesini " + AYAR["paylasim_saati"] + "'da paylaşırım. Kendi konun için: /konu <konu>. Yeni tarama: /tara. Bekleyenler: /durum. Değiştirmek için ✏️ Değiştir'e bas ya da posta yanıt yaz. Bilgisayarda üretilecek görseller: /gorseller. Claude'a şema çizdir: /sema <ne çizilsin>")
+        soyle("Her sabah konu öneririm, seçtiğini hazırlayıp onayına gönderirim. Yazamazsam sebebini söyler, başka konu seçtiririm. Onayladığın postlardan her gün 1 tanesini " + AYAR["paylasim_saati"] + "'da paylaşırım. Kendi konun için: /konu <konu>. Yeni tarama: /tara. Bekleyenler: /durum. Değiştirmek için ✏️ Değiştir'e bas ya da posta yanıt yaz. Bilgisayarda üretilecek görseller: /gorseller. Claude'a şema çizdir: /sema <ne çizilsin>")
 
 
 # ---------------------------------------------------------------- adımlar
@@ -181,8 +188,8 @@ def konu_oner(d: dict) -> None:
     havuz = havuz_oku()
     bulgular, bozuk = tara.hepsi(d["gorulen"], havuz)
     havuz_yaz(havuz)
-    yapilan = AYAR["yapilan_postlar"] + [p["konu"] for p in d["postlar"].values()]
-    konular = metin.konu_oner(yapilan, bulgular)
+    yapilan = AYAR["yapilan_videolar"] + AYAR["yapilan_postlar"] + [p["konu"] for p in d["postlar"].values()] + [k["konu"] for k in d["konular"]]
+    konular = metin.konu_oner(list(dict.fromkeys(yapilan)), bulgular, AYAR["konu_adet"])
     if not konular:
         d["son_konu"] = gun
         return soyle(f"Bugün taramadan konu çıkmadı ({len(bulgular)} bulgu" + (f"; okunamayan: {', '.join(bozuk)}" if bozuk else "") + "). Tekrar denemek için /tara")
@@ -193,32 +200,53 @@ def konu_oner(d: dict) -> None:
         for b in k["dayanak"]:
             d["gorulen"][b["kimlik"]] = bugun.date().isoformat()
     d["son_konu"] = gun
+    d["sectir_gun"] = gun
     durum_yaz(d)
     soyle(f"💪 Bugünün post konuları. En çok {AYAR['gunluk_secim']} tanesini seç:\n\n" + "\n\n".join(
-        f"{i}. {k['konu']}\n{k['neden']}\nPüf noktası: {k['puf']}\n🔬 {k['makale']['kaynak']}\n  {k['makale']['adres']}\n" + "\n".join(f"• {b['tur']}, {b['kim']} ({b['olcu']})\n  {b['adres']}" for b in k["dayanak"])
+        f"{i}. {k['konu']}\n{k['neden']}\n" + (f"↪️ Daha önce: {k['benzer']}. Bunun farkı: {k['farki']}\n" if k.get("benzer") else "") + f"Püf noktası: {k['puf']}\n🔬 {k['makale']['kaynak']}\n  {k['makale']['adres']}\n" + "\n".join(f"• {b['tur']}, {b['kim']} ({b['olcu']})\n  {b['adres']}" for b in k["dayanak"])
         for i, k in enumerate(konular, 1)) + (f"\n\nOkunamayan: {', '.join(bozuk)}" if bozuk else ""),
           [[{"text": f"{i}. konu", "callback_data": f"konu:{no}"}] for i, no in enumerate(d["oneriler"], 1)])
 
 
-def otomatik_sec(d: dict) -> None:
-    """Kullanıcı seçmese de her gün bir post hazır olsun: elde post yoksa öneri listesinin ilk konusu sıraya girer."""
+def oto_iptal(d: dict) -> None:
+    """Botun kullanıcıya sormadan seçtiği konu (23.12.2026'daki kısa deneme) düşer; yerine konu seçtirilir."""
+    for k in [k for k in d["konular"] if k.pop("oto", None) and k["durum"] in ("sirada", "hazir")]:
+        k["durum"] = "olmadi"
+        for p in d["postlar"].values():
+            if p["konu"] == k["konu"] and p["durum"] == "bekliyor":
+                p["durum"] = "gecildi"
+        d["sectir"] = f"Kendi seçtiğim konuyu iptal ettim: {k['konu']}. "
+
+
+def konu_sectir(d: dict) -> None:
+    """Konuyu kullanıcı seçer. Elde iş yokken ya da seçilen konu yazılamayınca kalan konuları düğmeyle yollar; konu kalmadıysa yeniden tarar."""
     t, gun = simdi(), simdi().date().isoformat()
-    if not AYAR["otomatik_konu"] or not AYAR["konu_saati"] <= t.hour < 22:
-        return
-    if any(p["durum"] in ("bekliyor", "onayli", "duzeltiliyor") for p in d["postlar"].values()) or any(k["durum"] == "sirada" for k in d["konular"]):
-        return
-    if sum(k.get("oto") == gun for k in d["konular"]) >= AYAR["otomatik_gunluk"]:
+    sebep = d.get("sectir", "")
+    bos = not (any(p["durum"] in ("bekliyor", "onayli", "duzeltiliyor") for p in d["postlar"].values()) or any(k["durum"] == "sirada" for k in d["konular"]))
+    hatirlat = f"{t:%H:%M}" >= AYAR["konu_hatirlat"] and d.get("sectir_hatirlat") != gun
+    if not sebep and not (bos and AYAR["konu_saati"] <= t.hour < 22 and d["son_paylasim"] != gun and (d.get("sectir_gun") != gun or hatirlat)):
         return
     if not d["oneriler"]:
-        if d.get("oto_tara") != gun:                       # öneri kalmadı: günde bir kez yeniden tara
-            d["oto_tara"], d["tara_simdi"] = gun, True
-            konu_oner(d)
-        if not d["oneriler"]:
+        n = d["ek_tarama"][1] if d.get("ek_tarama", ["", 0])[0] == gun else 0
+        if n >= AYAR["ek_tarama"]:
+            d.pop("sectir", None)
+            if sebep:
+                soyle(sebep + "Bugünlük yeni konu kalmadı. Kendi konunu /konu <konu> yazarak verebilir ya da /tara diyebilirsin.")
             return
-    o = d["oneriler"].pop(next(iter(d["oneriler"])))
-    d["konular"].append({"konu": o["konu"], "pmid": o["pmid"], "gun": "", "oto": gun, "durum": "sirada", "deneme": 0})
+        if sebep:
+            soyle(sebep + "Listede başka konu kalmadı, yeniden tarıyorum. Bulduklarımı birazdan gönderirim.")
+        d.pop("sectir", None)
+        d["ek_tarama"], d["tara_simdi"] = [gun, n + 1], True
+        durum_yaz(d)
+        konu_oner(d)
+        return
+    soyle((sebep or "🗓️ Sıradaki post için konu seçmedin. ") + "Hangi konuyu hazırlayayım?",
+          [[{"text": o["konu"][:60], "callback_data": f"konu:{no}"}] for no, o in d["oneriler"].items()] + [[{"text": "🔄 Yeni konular bul", "callback_data": "tara:1"}]])
+    d.pop("sectir", None)
+    d["sectir_gun"] = gun
+    if f"{t:%H:%M}" >= AYAR["konu_hatirlat"]:
+        d["sectir_hatirlat"] = gun
     durum_yaz(d)
-    soyle(f"✍️ Bu konuyu ben seçtim, postu hazırlıyorum: {o['konu']}")
 
 
 def aksam_kontrol(d: dict) -> None:
@@ -233,7 +261,7 @@ def aksam_kontrol(d: dict) -> None:
     if bek:
         return soyle(f"⏰ Post {bek[0]} onayını bekliyor: {d['postlar'][bek[0]]['konu']}\nOnaylarsan {AYAR['paylasim_saati']}'da paylaşırım; daha geç onaylarsan onaydan hemen sonra.")
     son = next((k for k in reversed(d["konular"]) if k["durum"] in ("sirada", "olmadi")), None)
-    soyle("⏰ Bugünkü post henüz hazır değil. " + (f"Üzerinde olduğum konu: {son['konu']}." if son and son["durum"] == "sirada" else f"Son denediğim konu olmadı: {son['konu']}." if son else "Taramadan uygun konu çıkmadı.") + " Hazır olunca gönderirim.")
+    soyle("⏰ Bugünkü post henüz hazır değil. " + (f"Üzerinde olduğum konu: {son['konu']}." if son and son["durum"] == "sirada" else f"Son denediğim konu olmadı: {son['konu']}." if son else "Konu seçmeni bekliyorum.") + (" Hazır olunca gönderirim." if son and son["durum"] == "sirada" else " Listeden bir konu seçersen hemen hazırlarım; liste için /tara."))
 
 
 def post_hazirla(d: dict) -> None:
@@ -259,12 +287,12 @@ def post_hazirla(d: dict) -> None:
             k["durum"] = "olmadi"
             d["postlar"][k["eski"]]["durum"] = k.get("eski_durum", "bekliyor")
             soyle(f"Post {k['eski']} için bu değişikliği yapamadım: {str(e)[:400]}\nEski hali duruyor" + (", onayı da geçerli." if k.get("eski_durum") == "onayli" else "; yukarıdaki düğmeleri hâlâ çalışıyor.") + " Bu mesaja yanıt yazıp başka türlü isteyebilirsin.")
-        elif k["deneme"] >= 3:
+        elif isinstance(e, metin.KonuOlmaz) or k["deneme"] >= 2:
             k["durum"] = "olmadi"
-            soyle(f"Bu konuyu hazırlayamadım: {k['konu']}\nSebep: {str(e)[:300]}")
+            d["sectir"] = f"❌ Bu konuyu yazamadım: {k['konu']}\nSebep: {str(e)[:300]}\n\n"   # konu_sectir aynı turda yenisini seçtirir
         durum_yaz(d)
         return
-    k["durum"] = "hazir"
+    k["durum"], k["post"] = "hazir", pid
     p = d["postlar"][pid] = {"konu": k["konu"], "pmid": k.get("pmid", []), "durum": "bekliyor", "post": post, "kart": len(yollar), "tarih": simdi().date().isoformat(), "gosterildi": False}
     if k.get("eski"):
         d["postlar"][k["eski"]]["durum"] = "gecildi"       # yeni hali hazır, eskisi artık onaylanamaz
@@ -377,8 +405,8 @@ def main() -> int:
     if d.get("ara") and not bekliyor:                      # yarım kalan işin cevapları: kaldığı yerden sür
         ortak.ARA.update(json.loads(dosya_oku("ara.json") or b"{}"))
         d["ara"] = False
-    for ad, f in (("telegram", telegram_oku), ("arşiv", arsiv), ("konu", konu_oner), ("seçim", otomatik_sec), ("post", post_hazirla), ("onay", goster), ("akşam", aksam_kontrol), ("paylaşım", paylas)):
-        if ad in ("konu", "seçim", "post") and simdi().isoformat() < d.get("gemini_bekle", ""):
+    for ad, f in (("telegram", telegram_oku), ("iptal", oto_iptal), ("arşiv", arsiv), ("konu", konu_oner), ("post", post_hazirla), ("seçim", konu_sectir), ("onay", goster), ("akşam", aksam_kontrol), ("paylaşım", paylas)):
+        if (ad in ("konu", "post") or ad == "seçim" and not d["oneriler"]) and simdi().isoformat() < d.get("gemini_bekle", ""):
             continue
         try:
             f(d)
@@ -387,6 +415,8 @@ def main() -> int:
             print(f"  ! {ad}: {type(e).__name__}: {e}")
             bugun = simdi().date().isoformat()
             if isinstance(e, GeminiYok):
+                if ad in ("konu", "seçim"):
+                    d["tara_simdi"] = True                 # yarım kalan tarama unutulmasın
                 d["gemini_ust_uste"] = 1 if ortak.SAYAC["cevap"] else d.get("gemini_ust_uste", 0) + 1
                 ara = dt.timedelta(minutes=(30, 60, 120)[min(d["gemini_ust_uste"], 3) - 1])      # hata sürdükçe ara uzar
                 d["gemini_bekle"] = (dt.datetime.fromisoformat(ortak.hak_acilis()).astimezone(simdi().tzinfo) if e.bitti else simdi() + ara).isoformat()
