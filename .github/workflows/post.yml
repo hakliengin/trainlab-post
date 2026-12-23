@@ -1,15 +1,16 @@
 name: trainlab-post
 on:
   schedule:
-    - cron: "9,24,39,54 * * * *"
+    - cron: "9,39 * * * *"    # yedek: nöbet düşmüşse yeniden başlatır
   workflow_dispatch:
 concurrency: { group: trainlab-post, cancel-in-progress: false }
 permissions:
+  actions: write               # nöbet bitince kendini yeniden başlatır
   contents: write              # durum ve kartlar 'veri' dalında durur
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 350
     env:
       PYTHONUNBUFFERED: "1"
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -20,8 +21,17 @@ jobs:
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
       IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
     steps:
+      - run: echo "BASLA=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -q -r requirements.txt
-      - run: python bot.py
+      - run: python bot.py nobet
+      # Zamanlayıcı güvenilmez. Durdurmak için: Actions > trainlab-post > Disable workflow
+      - name: Kendini yeniden başlat
+        if: always()
+        run: |
+          [ $(( $(date +%s) - BASLA )) -lt 600 ] && sleep 600
+          curl -s -o /dev/null -w "yeniden başlatma: %{http_code}\n" -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/post.yml/dispatches" -d '{"ref":"main"}'
