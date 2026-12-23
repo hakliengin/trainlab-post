@@ -311,7 +311,16 @@ def madde(k):
 
 
 def kapanis(k):
-    out, y = "", 300
+    if k.get("baslik"):                                    # özet: açık başlık + tam cümleler
+        out, y = blok(KENAR, 150, EN, 170, k["baslik"], 72, 48, TXT, "black", 1.12)[0], 350
+        for i, s in enumerate(k["satirlar"]):
+            t, h = blok(0, 0, EN - 170, 130, s, 44, 32, TXT, "bold", 1.25)
+            yuk = max(130, h + 40)
+            out += kutu(KENAR, y, EN, yuk, (ACC, SKY, "#A78BFA")[i % 3]) + yaz(KENAR + 70, y + yuk / 2 + 24, str(i + 1), 68, (ACC, SKY, "#A78BFA")[i % 3], "black", "middle")
+            out += f'<g transform="translate({KENAR + 140},{y + (yuk - h) / 2:.1f})">{t}</g>'
+            y += yuk + 20
+        return out + blok(KENAR, y + 14, EN, 1000 - y, k["metin"], 40, 30, ACIK)[0] + hap(W / 2, 1040, k["gonder"], "send") + hap(W / 2, 1148, k["kaydet"], "calendar-days", False)
+    out, y = "", 300                                       # eski postların biçimi
     for i, s in enumerate(k["satirlar"]):
         b, h = blok(W / 2, y, EN, 130, s, 92, 54, ACC if i == len(k["satirlar"]) - 1 else TXT, "black", 1.1, "middle")
         out, y = out + b, y + h + 14

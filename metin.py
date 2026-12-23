@@ -27,7 +27,7 @@ SEMA = """{"konu": "...", "kartlar": [
  {"tur":"anatomi","etiket":"..","baslik":"en çok 40 harf","gorsel":"anatomi_ ile başlayan AD","metin":"en çok 150 harf"},
  {"tur":"sayi","etiket":"..","baslik":"en çok 40 harf","sayi":"en çok 7 karakter","birim":"sayının NEYİN sayısı olduğu, en çok 30 harf (ör. saatte karbonhidrat)","metin":"en çok 160 harf"},
  {"tur":"madde","etiket":"..","baslik":"en çok 40 harf","maddeler":[{"ad":"en çok 20 harf, başına numara koyma","metin":"en çok 70 harf"}]},
- {"tur":"kapanis","etiket":"..","satirlar":["en çok 18 harf","..",".."],"metin":"en çok 100 harf","gonder":"... arkadaşına gönder","kaydet":"Kaydet, ..."}],
+ {"tur":"kapanis","etiket":"..","baslik":"en çok 40 harf, postun sorusunun cevabı","satirlar":["3 madde; her biri tek başına anlaşılan TAM cümle, en çok 65 harf","..",".."],"metin":"bir sonraki antrenmanda ne yapacağı, en çok 80 harf","gonder":"... arkadaşına gönder","kaydet":"Kaydet, ..."}],
  "iddialar":[{"iddia":"karttaki iddia","pmid":"...","cumle": o özette iddiayı destekleyen cümlenin numarası}],
  "aciklama":"Instagram açıklaması: 2-4 kısa paragraf, en çok 700 harf, kaynak ve etiket yazma",
  "etiketler":["#..."],
@@ -238,7 +238,7 @@ ANLASILIR = (
     "bahsettiği belli olmayan başlık yok. Kapakta sporun, hareketin, besinin ya da kasın adı mutlaka geçsin. Araştırmayı anlatma ('denemede', 'katılımcılar', 'test' başlıkta yok), okuyana ne yapacağını söyle. "
     "Büyük sayının neyin sayısı olduğu birim alanında yazsın. Sıradan insanın gözünde canlanmayan birimi (watt, VO2, mmHg, standart sapma) büyük sayı yapma; ne işe yaradığını söyle. Bilinmeyen kelimeyi (glikoz, fruktoz gibi) kullanırsan aynı cümlede açıkla.\n"
     "Kötü -> iyi örnekler: 'SONA GÜÇ / NASIL KALIR?' -> 'UZUN BİSİKLET TURUNDA / NE YEMELİSİN?'; 'Denemede kullanılan saatlik miktar' -> 'Uzun turda saatte 100 gram karbonhidrat'; "
-    "'Yorgunken daha fazla güç' -> 'Yolda yiyen, turun sonunda daha güçlü'; madde adı 'Oran' -> 'İki şekeri karıştır'; 'SAATİNİ PLANLA' -> 'HER SAAT KARBONHİDRAT AL'. Örnekler yalnız biçim içindir, bilgisini alma.\n")
+    "'Yorgunken daha fazla güç' -> 'Yolda yiyen, turun sonunda daha güçlü'; madde adı 'Oran' -> 'İki şekeri karıştır'; 'SAATİNİ PLANLA' -> 'Her saat karbonhidrat al'. Son kart postun özetidir; slogan ya da yarım laf değil, fiili olan düz cümleler: 'GÜÇ HEDEFİ BAŞA' -> 'Güçlenmek istediğin hareketi antrenmanda ilk yap.'; 'KASTA SIRA ESNEK' -> 'Amacın yalnız kas büyütmekse sıra pek fark etmez.' Örnekler yalnız biçim içindir, bilgisini alma.\n")
 
 
 def okunur_kod(post: dict) -> list[str]:
@@ -250,6 +250,12 @@ def okunur_kod(post: dict) -> list[str]:
                 m["ad"] = re.sub(r"^\s*\d+\s*[.)]\s*", "", str(m.get("ad") or ""))      # numarayı kart zaten yazıyor
         if k.get("tur") == "sayi" and not str(k.get("birim") or "").strip():
             h.append(f"kart {i}: birim boş; büyük sayının neyin sayısı olduğu yazılmalı")
+        if k.get("tur") == "kapanis":
+            if not str(k.get("baslik") or "").strip():
+                h.append(f"kart {i}: son kartın başlığı boş; postun sorusunun cevabını yaz")
+            kisa = [str(s) for s in k.get("satirlar") or [] if len(str(s).split()) < 4 or str(s).isupper()]
+            if kisa:
+                h.append(f"kart {i}: son kartta yarım laf var ({'; '.join(kisa)}); fiili olan, tek başına anlaşılan tam cümle yaz")
         b = str(k.get("baslik") or "").replace("I", "ı").replace("İ", "i").lower()
         if re.search(r"\bdeneme(de|nin|ye)\b|çalışmada|araştırma|katılımcı|\bmiktar\b", b):
             h.append(f"kart {i}: başlık araştırmayı ya da belirsiz bir miktarı anlatıyor; neyin ne kadarı olduğunu adıyla söyle")

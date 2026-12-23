@@ -11,6 +11,7 @@ AN = [dt.datetime(2026, 12, 28, 10)]                       # pazartesi
 bot.simdi = lambda: AN[0]
 ORNEK = json.loads((ortak.KOK / "postlar/ornek-barfiks/post.json").read_text(encoding="utf-8"))
 ORNEK["aciklama"] = "deneme"
+ORNEK["kartlar"][-1].update(baslik="Barfikse omzunu indirerek başla", satirlar=["Önce omuzlarını aşağı indir.", "Sonra dirseklerini beline doğru çek.", "İnerken kendini bırakma, yavaş in."])
 BUL = [{"no": i, "kimlik": f"pm:{i}", "tur": "makale", "baslik": "b", "kim": "k", "olcu": "2026", "kat": 0, "adres": f"https://ornek/{i}"} for i in (1, 2, 3)]
 HEPSI = tara.hepsi
 ARSIV = tara.arsiv_adim
@@ -330,6 +331,15 @@ h = metin.okunur_kod(P); kontrol("post 4'ün başlığı ve birimsiz sayısı ya
 P["kartlar"][0].update(baslik="Uzun turda saatte 100 gram karbonhidrat", birim="saatte karbonhidrat"); kontrol("anlaşılır başlık geçti", metin.okunur_kod(P) == [])
 bot.cizim.kart_svg(P, 1); GEM = metin.gemini; SOR = []; metin.gemini = lambda s, hafif=False: SOR.append(s) or {"sorunlar": ["kart 1: anlaşılmıyor"]}
 kontrol("okur denetimi yalnız kart yazısını görüyor", metin.okur_denetimi(P) == ["kart 1: anlaşılmıyor"] and "saatte karbonhidrat" in SOR[0] and "PMID" not in SOR[0]); metin.gemini = GEM
+# son sayfa: yarım laf yok (kullanıcı 23.12.2026, post 8)
+E8 = {"tur": "kapanis", "etiket": "Özet", "satirlar": ["GÜÇ HEDEFİ BAŞA", "KALANLAR SONRA", "KASTA SIRA ESNEK"], "metin": "x", "gonder": "a", "kaydet": "b"}
+kontrol("son sayfadaki yarım laflar yakalandı", len(metin.okunur_kod({"kartlar": [E8]})) == 2)
+Y8 = {**E8, "baslik": "Güçlenmek istediğin hareketle başla", "satirlar": ["Güçlenmek istediğin hareketi antrenmanda ilk yap.", "Diğer hareketleri önem sırasına göre arkasına diz.", "Amacın yalnız kas büyütmekse sıra pek fark etmez."]}
+kontrol("tam cümleli son sayfa geçti", metin.okunur_kod({"kartlar": [Y8]}) == []); [bot.cizim.kart_svg({"kartlar": [x]}, 1) for x in (E8, Y8)]
+SOYLE, bot.soyle, MSJ = bot.soyle, (lambda s, *a, **k: MSJ.append(s)), []
+D8 = {"postlar": {"8": {"konu": "k", "durum": "bekliyor", "post": {"kartlar": [Y8, E8]}}}, "konular": []}
+bot.kapanis_onar(D8); bot.kapanis_onar(D8); kontrol("bekleyen postun son sayfası bir kez düzeltmeye alındı", D8["postlar"]["8"]["durum"] == "duzeltiliyor" and len(D8["konular"]) == 1 and D8["konular"][0]["eski"] == "8" and len(MSJ) == 1)
+D8["postlar"] = {"9": {"konu": "k", "durum": "bekliyor", "eski": "8", "post": {"kartlar": [E8]}}}; bot.kapanis_onar(D8); kontrol("düzeltilmiş post yeniden düzeltilmiyor", len(D8["konular"]) == 1); bot.soyle = SOYLE
 # görsel isteği: Telegram'da numarayla sorulur, üretilince listeden düşer
 S = {"sayac": 300, "offset": 0, "postlar": {}, "oneriler": {}, "konular": [{"konu": "z", "pmid": [], "gun": "", "durum": "sirada", "deneme": 0}], "son_konu": "", "son_paylasim": ""}
 metin.yaz = lambda *a, **k: {**copy.deepcopy(ORNEK), "eksik_gorsel": "kettlebell swing, yandan"}

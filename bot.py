@@ -218,6 +218,17 @@ def oto_iptal(d: dict) -> None:
         d["sectir"] = f"Kendi seçtiğim konuyu iptal ettim: {k['konu']}. "
 
 
+def kapanis_onar(d: dict) -> None:
+    """Onay bekleyen postun son kartı eski yarım laflı biçimdeyse (kullanıcı 23.12.2026: anlaşılmıyor) bot onu kendisi yeniden yazar."""
+    for no, p in d["postlar"].items():
+        son = (p.get("post", {}).get("kartlar") or [{}])[-1]
+        if p["durum"] == "bekliyor" and not p.get("eski") and son.get("tur") == "kapanis" and not son.get("baslik"):
+            p["durum"] = "duzeltiliyor"
+            d["konular"].insert(0, {"konu": p["konu"], "pmid": p.get("pmid", []), "gun": "", "durum": "sirada", "deneme": 0, "eski": no, "eski_durum": "bekliyor",
+                                    "not": f"Yalnız son kartı ({len(p['post']['kartlar'])}. kart) değiştir: baslik alanını doldur (postun sorusunun cevabı), satirlar yarım laf yerine 3 tam cümle olsun; öbür kartlardaki bilgiyi özetlesin, yeni bilgi ekleme."})
+            return soyle(f"Post {no}'in son sayfası anlaşılmıyordu, tam cümlelerle yeniden yazıyorum. Yeni halini göndereceğim.")
+
+
 def konu_sectir(d: dict) -> None:
     """Konuyu kullanıcı seçer. Elde iş yokken ya da seçilen konu yazılamayınca kalan konuları düğmeyle yollar; konu kalmadıysa yeniden tarar."""
     t, gun = simdi(), simdi().date().isoformat()
@@ -405,7 +416,7 @@ def main() -> int:
     if d.get("ara") and not bekliyor:                      # yarım kalan işin cevapları: kaldığı yerden sür
         ortak.ARA.update(json.loads(dosya_oku("ara.json") or b"{}"))
         d["ara"] = False
-    for ad, f in (("telegram", telegram_oku), ("iptal", oto_iptal), ("arşiv", arsiv), ("konu", konu_oner), ("post", post_hazirla), ("seçim", konu_sectir), ("onay", goster), ("akşam", aksam_kontrol), ("paylaşım", paylas)):
+    for ad, f in (("telegram", telegram_oku), ("iptal", oto_iptal), ("kapanış", kapanis_onar), ("arşiv", arsiv), ("konu", konu_oner), ("post", post_hazirla), ("seçim", konu_sectir), ("onay", goster), ("akşam", aksam_kontrol), ("paylaşım", paylas)):
         if (ad in ("konu", "post") or ad == "seçim" and not d["oneriler"]) and simdi().isoformat() < d.get("gemini_bekle", ""):
             continue
         try:
