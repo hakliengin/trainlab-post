@@ -42,5 +42,9 @@
  "ara": false,
  "gemini_dolu": {
   "gemini-3.6-flash": "2026-12-24T08:05:00+00:00"
- }
+ },
+ "arsiv_bitti": [
+  "bradschoenfeldphd",
+  "pheasyque"
+ ]
 }
