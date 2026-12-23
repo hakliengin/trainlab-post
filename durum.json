@@ -158,8 +158,7 @@
     "42841583"
    ],
    "gun": "",
-   "oto": "2026-12-23",
-   "durum": "hazir",
+   "durum": "olmadi",
    "deneme": 1
   },
   {
@@ -168,8 +167,7 @@
     "31513450"
    ],
    "gun": "",
-   "oto": "2026-12-23",
-   "durum": "sirada",
+   "durum": "olmadi",
    "deneme": 1
   }
  ],
@@ -201,5 +199,10 @@
    "gun": "2026-12-23"
   }
  },
- "hatirlatma": "2026-12-23"
+ "hatirlatma": "2026-12-23",
+ "ek_tarama": [
+  "2026-12-23",
+  1
+ ],
+ "tara_simdi": true
 }
