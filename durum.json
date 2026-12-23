@@ -141,14 +141,7 @@
    "gorsel_istek": "Bisiklet süren sporcunun suluktan içtiği ve jel aldığı yandan görünüm"
   }
  },
- "oneriler": {
-  "3": {
-   "konu": "Antrenman Sonrası Soğuk mu Sıcak mı?",
-   "pmid": [
-    "31513450"
-   ]
-  }
- },
+ "oneriler": {},
  "konular": [
   {
    "konu": "Ormanda Koşmak Neden Daha Verimli?",
@@ -168,6 +161,16 @@
    "oto": "2026-12-23",
    "durum": "hazir",
    "deneme": 1
+  },
+  {
+   "konu": "Antrenman Sonrası Soğuk mu Sıcak mı?",
+   "pmid": [
+    "31513450"
+   ],
+   "gun": "",
+   "oto": "2026-12-23",
+   "durum": "sirada",
+   "deneme": 0
   }
  ],
  "son_konu": "2026-12-23",
