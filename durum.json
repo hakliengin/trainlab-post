@@ -145,7 +145,7 @@
    "pmid": [
     "32077380"
    ],
-   "durum": "bekliyor",
+   "durum": "duzeltiliyor",
    "post": {
     "konu": "Güçlenmek istediğin hareketi antrenmanın başında mı yapmalısın?",
     "kartlar": [
@@ -272,6 +272,18 @@
   }
  },
  "konular": [
+  {
+   "konu": "Güçlenmek istediğin hareketi antrenmanın başında mı yapmalısın?",
+   "pmid": [
+    "32077380"
+   ],
+   "gun": "",
+   "durum": "sirada",
+   "deneme": 1,
+   "eski": "8",
+   "eski_durum": "bekliyor",
+   "not": "Yalnız son kartı (6. kart) değiştir: baslik alanını doldur (postun sorusunun cevabı), satirlar yarım laf yerine 3 tam cümle olsun; öbür kartlardaki bilgiyi özetlesin, yeni bilgi ekleme."
+  },
   {
    "konu": "Ormanda Koşmak Neden Daha Verimli?",
    "pmid": [
