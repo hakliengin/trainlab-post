@@ -122,7 +122,7 @@ def tamamla(post: dict) -> None:
     """Metni denetimden geçmiş posttaki şema kartlarını çizer."""
     kartlar = []
     for k in post["kartlar"]:
-        if k.get("tur") != "sema":
+        if k.get("tur") != "sema" or k.get("svg"):         # değişmeyen şema yeniden çizilmez
             kartlar.append(k)
             continue
         try:

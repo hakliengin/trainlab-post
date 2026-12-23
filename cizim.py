@@ -24,6 +24,11 @@ FONT = {"black": ("Inter-Black.otf", 900), "bold": ("Inter-Bold.otf", 700), "nor
 GORSELLER = yaml.safe_load((KOK / "gorseller" / "gorseller.yaml").read_text(encoding="utf-8"))
 
 
+RENK = {"turuncu": ACC, "mavi": SKY, "yesil": "#34D399", "sari": "#FACC15", "kirmizi": "#F87171"}
+OLCEK = {"buyuk": 1.18, "normal": 1.0, "kucuk": 0.86}
+STIL = {"olcek": 1.0, "kalin": False}                      # o an çizilen kartın yazı ayarı (kart_svg kurar)
+
+
 class SigmadiHatasi(ValueError):
     pass
 
@@ -65,7 +70,9 @@ def yaz(x, y, s, boy, renk=TXT, agir="bold", hiza="start", aralik=0) -> str:
 
 def blok(x, y, en, yuk, metin, boy, enaz, renk=TXT, agir="normal", ara=1.32, hiza="start") -> tuple[str, float]:
     """Metni (en x yuk) kutusuna sığdırır. y = kutunun üstü. Döner: svg, kullanılan yükseklik."""
-    for b in range(boy, enaz - 1, -2):
+    if STIL["kalin"] and agir == "normal":
+        agir = "bold"
+    for b in range(round(boy * STIL["olcek"]), int(enaz * min(STIL["olcek"], 1)) - 1, -2):
         s = satirla(metin, b, agir, en)
         for dar in range(1, 8):                            # son satırda tek kelime kalmasın
             if len(s) < 2 or " " in s[-1]:
@@ -314,14 +321,42 @@ def kapanis(k):
 TURLER = {"kapak": kapak, "hata": hata, "hareket": hareket, "foto": foto_kart, "sema": sema, "anatomi": anatomi, "sayi": sayi, "madde": madde, "kapanis": kapanis}
 
 
+def stil_temizle(s) -> dict:
+    """Yalnız tanınan yazı ayarları kalır: {"hepsi" ya da kart no: {"renk", "yazi", "kalin"}}"""
+    out = {}
+    for no, v in (s.items() if isinstance(s, dict) else ()):
+        if isinstance(v, dict) and (str(no) == "hepsi" or str(no).isdigit()):
+            t = {a: v[a] for a, izin in (("renk", RENK), ("yazi", OLCEK)) if isinstance(v.get(a), str) and v[a] in izin}
+            if isinstance(v.get("kalin"), bool):
+                t["kalin"] = v["kalin"]
+            if t:
+                out[str(no)] = t
+    return out
+
+
+def kart_svg(post: dict, i: int) -> str:
+    """i. kart (1'den başlar), kullanıcının istediği yazı ayarıyla."""
+    k, s = post["kartlar"][i - 1], stil_temizle(post.get("stil"))
+    s = {**s.get("hepsi", {}), **s.get(str(i), {})}
+    STIL.update(olcek=OLCEK[s.get("yazi", "normal")], kalin=s.get("kalin", False))
+    try:
+        svg = iskelet(i, len(post["kartlar"]), k["etiket"], TURLER[k["tur"]](k))
+    finally:
+        STIL.update(olcek=1.0, kalin=False)
+    renk = RENK[s.get("renk", "turuncu")]
+    if renk != ACC:                                        # mavide ikinci renk turuncu olur, iki yan karışmasın
+        svg = svg.replace(ACC, "#@@") .replace(SKY, ACC if renk == SKY else SKY).replace("#@@", renk)
+    return svg
+
+
 def ciz(post: dict, hedef: Path) -> list[Path]:
     hedef.mkdir(parents=True, exist_ok=True)
     for p in hedef.glob("kart_*.jpg"):
         p.unlink()
-    out, n = [], len(post["kartlar"])
+    out = []
     fontlar = [str(KOK / "fontlar" / f) for f, _ in FONT.values()]
-    for i, k in enumerate(post["kartlar"], 1):
-        svg = iskelet(i, n, k["etiket"], TURLER[k["tur"]](k))
+    for i in range(1, len(post["kartlar"]) + 1):
+        svg = kart_svg(post, i)
         png = hedef / "_gecici.png"
         png.write_bytes(bytes(resvg_py.svg_to_bytes(svg_string=svg, width=W, font_files=fontlar, skip_system_fonts=True)))
         p = hedef / f"kart_{i:02d}.jpg"                    # Instagram API yalnız JPEG kabul eder

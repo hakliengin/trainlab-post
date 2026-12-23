@@ -199,6 +199,39 @@ YANIT = [YN(200, govde={"k": 2})]; ortak.SAYAC["cevap"] = 0; AN[0] = dt.datetime
 kontrol("yarım iş kaldığı yerden sürdü", ilk == 3 and len(SORULAN) == 4 and S["konular"][0]["deneme"] == 1 and S["gemini_ust_uste"] == 0 and not S["ara"])
 ortak.requests, ortak.time = eski_req, eski_time; ortak.DOLU.clear(); ortak.ARA.clear()
 metin.yaz, bot.durum_oku = eski_yaz, eski_oku
+# değişiklik isteği: yalnız istenen kart değişir, yazı ayarı çizime işler, olmazsa eski post geri gelir
+K1 = {"1": {**K["1"], "yazar": "Y", "yil": "2020", "baslik": "b", "dergi": "d", "doi": "", }}
+ESKI = copy.deepcopy(ORNEK); ESKI["iddialar"] = [dict(i)]; ESKI["aciklama"] = "eski açıklama\n\nKaynaklar:\n• x\n\n#a"; ESKI["etiketler"] = ["#a"]
+eski_g, eski_p, eski_a = metin.gemini, metin.pubmed, metin.anlam_denetimi
+ISTEM = []
+def model(cevap):
+    def g(s, hafif=False):
+        if hafif: return {"sorgular": []}
+        ISTEM.append(s); return copy.deepcopy(cevap)
+    metin.gemini = g
+metin.pubmed = lambda q, adet=5, ek=None: K1; metin.anlam_denetimi = lambda p, k: []
+Y = copy.deepcopy(ESKI); Y["kartlar"][0]["alt"] = "Yeni alt yazı"; Y["kartlar"][-1]["metin"] = "izinsiz değişti"; Y["aciklama"] = "izinsiz"; Y.update(degisen=[1], degisiklik="Kapak yazısı değişti")
+model(Y); S1 = GERCEK_YAZ("k", "kapağı değiştir", ESKI, ["1"])
+kontrol("yalnız istenen kart değişti", S1["kartlar"][0]["alt"] == "Yeni alt yazı" and S1["kartlar"][1:] == ESKI["kartlar"][1:] and S1["aciklama"].startswith("eski açıklama\n\nKaynaklar") and S1["aciklama"].count("Kaynaklar:") == 1 and "İSTEK: kapağı değiştir" in ISTEM[-1])
+Y = copy.deepcopy(ESKI); Y.update(degisen=[], stil={"hepsi": {"renk": "yesil", "yazi": "dev"}, "2": {"yazi": "buyuk", "kalin": True}, "x": 1})
+model(Y); S2 = GERCEK_YAZ("k", "rengi yeşil yap", ESKI, ["1"]); import cizim
+kontrol("yazı ayarı yalnız istenen karta işledi", S2["stil"] == {"hepsi": {"renk": "yesil"}, "2": {"yazi": "buyuk", "kalin": True}} and cizim.ACC not in cizim.kart_svg(S2, 1) and S2["kartlar"] == ESKI["kartlar"] and cizim.STIL == {"olcek": 1.0, "kalin": False})
+bot.cizim.ciz(S2, bot.CIKTI / "stil"); bot.cizim.ciz({**ESKI, "stil": {"hepsi": {"renk": "mavi", "yazi": "kucuk"}}}, bot.CIKTI / "stil2"); print("stil klasörü:", bot.CIKTI)
+Y = copy.deepcopy(ESKI); Y.update(degisen=[], yapilamadi="Yazı tipi değiştirilemiyor."); model(Y)
+try: GERCEK_YAZ("k", "yazı tipini değiştir", ESKI, ["1"]); kontrol("yapılamayan istek söylendi", False)
+except metin.Yapilamadi as e: kontrol("yapılamayan istek söylendi", "Yazı tipi" in str(e))
+def ds(**k): return {"sayac": 300, "offset": 0, "oneriler": {}, "konular": [], "son_konu": "", "son_paylasim": "", "postlar": {"9": {"konu": "z", "pmid": [], "durum": k.get("durum", "bekliyor"), "post": copy.deepcopy(ESKI), "kart": 5, "gosterildi": True}}}
+def mesaj(d, **m): bot.isle(d, {"message": {"chat": {"id": 1}, **m}})
+def dugme(d, v): bot.isle(d, {"callback_query": {"id": "q", "data": v, "message": {"chat": {"id": 1}}}})
+yy, metin.yaz = metin.yaz, GERCEK_YAZ
+d = ds(durum="onayli"); dugme(d, "duzelt:9"); kontrol("Değiştir cevap kutusu açtı", GIDEN[-1][1]["reply_markup"]["force_reply"])
+mesaj(d, text="yazı tipini değiştir"); kontrol("değişirken onaylanamaz", d["postlar"]["9"]["durum"] == "duzeltiliyor" and (dugme(d, "onay:9") or d["postlar"]["9"]["durum"] == "duzeltiliyor"))
+bot.post_hazirla(d); kontrol("yapamayınca eski post ve onayı geri geldi", d["postlar"]["9"]["durum"] == "onayli" and len(d["postlar"]) == 1 and d["konular"][0]["durum"] == "olmadi" and "Yazı tipi" in GIDEN[-1][1]["text"])
+Y = copy.deepcopy(ESKI); Y["kartlar"][0]["alt"] = "Yeni alt yazı"; Y.update(degisen=[1], degisiklik="Kapak yazısı değişti"); model(Y)
+d = ds(); mesaj(d, text="kapak kısa olsun", reply_to_message={"text": "Post 9: z\n\n..."}); bot.post_hazirla(d); bot.goster(d)
+kontrol("posta yanıt yazınca yeni hali geldi", d["postlar"]["9"]["durum"] == "gecildi" and d["postlar"]["301"]["durum"] == "bekliyor" and "Kapak yazısı değişti" in GIDEN[-1][1]["text"])
+dugme(d, "gec:301"); kontrol("Reddet çalıştı", d["postlar"]["301"]["durum"] == "gecildi" and "reddedildi" in GIDEN[-1][1]["text"])
+metin.yaz, metin.gemini, metin.pubmed, metin.anlam_denetimi = yy, eski_g, eski_p, eski_a
 # nöbet: başta 1 tur, mesaj yokken bekler, mesaj gelince ve 15 dk dolunca yeniden çalışır
 SAAT, TUR, GELEN = [0.0], [], {3: ["m"]}
 eski = bot.time, bot.subprocess, bot.tg, bot.durum_oku

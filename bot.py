@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -39,10 +40,12 @@ def tg(method: str, dosyalar=None, **veri) -> dict:
     return r.json()
 
 
-def soyle(s: str, dugmeler: list | None = None) -> None:
+def soyle(s: str, dugmeler: list | None = None, cevap: str = "") -> None:
     parcalar = [s[i:i + 3900] for i in range(0, len(s), 3900)] or [""]
     for i, p in enumerate(parcalar):
         ek = {"reply_markup": {"inline_keyboard": dugmeler}} if dugmeler and i == len(parcalar) - 1 else {}
+        if cevap:                                          # Telegram'da cevap kutusunu açar
+            ek = {"reply_markup": {"force_reply": True, "input_field_placeholder": cevap}}
         tg("sendMessage", chat_id=os.environ["TELEGRAM_CHAT_ID"], text=p, disable_web_page_preview="true", **ek)
 
 
@@ -54,10 +57,12 @@ def album(yollar: list[Path], belge: bool = False) -> None:
 
 def onaya_gonder(pid: str, p: dict, yollar: list[Path]) -> None:
     album(yollar)
-    soyle(f"Post {pid}: {p['konu']}\n\n{p['post']['aciklama']}"
+    soyle(f"Post {pid}: {p['konu']}\n\n"
+          + (f"✏️ Post {p['eski']} yerine yeni hali. Değişen: {p.get('degisiklik') or 'istediğin yer'}\n\n" if p.get("eski") else "")
+          + (f"⚠️ Yapamadığım: {p['yapilamadi']}\n\n" if p.get("yapilamadi") else "") + p["post"]["aciklama"]
           + (f"\n\n🎨 Görsel lazım ({p['gorsel_no']}): {p['gorsel_istek']}\nPost bu haliyle de paylaşılabilir. Görselli olsun istersen onaylama; müsait olunca bilgisayarda Claude'a \"görsel {p['gorsel_no']}\" de." if p.get("gorsel_no") else ""),
-          [[{"text": "✅ Onayla", "callback_data": f"onay:{pid}"}, {"text": "⏭ Geç", "callback_data": f"gec:{pid}"}],
-           [{"text": "✏️ Düzelt", "callback_data": f"duzelt:{pid}"}]])
+          [[{"text": "✅ Onayla", "callback_data": f"onay:{pid}"}, {"text": "❌ Reddet", "callback_data": f"gec:{pid}"}],
+           [{"text": "✏️ Değiştir", "callback_data": f"duzelt:{pid}"}]])
 
 
 def bekleyen_gorseller(d: dict) -> dict:
@@ -94,7 +99,9 @@ def isle(d: dict, u: dict) -> None:
             d["konular"].append({"konu": konu, "pmid": o["pmid"], "gun": gun, "durum": "sirada", "deneme": 0})
             return soyle(f"Sıraya aldım: {konu}")
         p = d["postlar"].get(no)
-        if not p or p["durum"] != "bekliyor":
+        if p and p["durum"] == "duzeltiliyor":
+            return soyle(f"Post {no} üzerinde istediğin değişikliği yapıyorum, yeni halini göndereceğim.")
+        if not p or p["durum"] not in (("bekliyor",) if komut == "onay" else ("bekliyor", "onayli")):   # onaylanan post paylaşılana kadar geri alınabilir
             return soyle("Bu post artık onay beklemiyor.")
         if komut == "onay":
             p["durum"] = "onayli"
@@ -103,12 +110,16 @@ def isle(d: dict, u: dict) -> None:
             return soyle(f"Post {no} onaylandı. Sırası gelince paylaşacağım.")
         if komut == "gec":
             p["durum"] = "gecildi"
-            return soyle(f"Post {no} geçildi.")
+            return soyle(f"Post {no} reddedildi, paylaşılmayacak.")
         if komut == "duzelt":
             d["duzelt_bekleyen"] = no
-            return soyle(f"Post {no} için ne değişsin? Bir sonraki mesajına yaz.")
+            return soyle(f"Post {no} için ne değişsin? Tek mesajda yaz. Örnek:\n• Kapak yazısı daha kısa olsun\n• 3. karttaki görsel şınav olsun\n• 2. kartın yazısı büyük ve kalın olsun\n• Rengi mavi yap\n"
+                         "Söylemediğin yerler aynı kalır.", cevap="Ne değişsin?")
         return
     yazi = (m.get("text") or "").strip()
+    yanit = re.match(r"Post (\d+)\b", (m.get("reply_to_message") or {}).get("text") or "")   # posta yanıt yazmak da değişiklik isteğidir
+    if yanit and yazi and not yazi.startswith("/"):
+        d["duzelt_bekleyen"] = yanit[1]
     if yazi.startswith("/konu "):
         d["konular"].append({"konu": yazi[6:].strip()[:200], "gun": "", "durum": "sirada", "deneme": 0})
         soyle("Sıraya aldım.")
@@ -128,17 +139,21 @@ def isle(d: dict, u: dict) -> None:
     elif yazi == "/gorseller":
         soyle("\n\n".join(f"🎨 {n} ({i['konu']}): {i['istek']}" for n, i in bekleyen_gorseller(d).items()) or "Bekleyen görsel isteği yok.")
     elif yazi == "/durum":
-        satir = [f"{i}: {p['konu']} ({p['durum']})" for i, p in d["postlar"].items() if p["durum"] in ("bekliyor", "onayli", "belirsiz")]
+        satir = [f"{i}: {p['konu']} ({p['durum']})" for i, p in d["postlar"].items() if p["durum"] in ("bekliyor", "onayli", "belirsiz", "duzeltiliyor")]
         satir += [f"Sırada: {k['konu']}" for k in d["konular"] if k["durum"] == "sirada"]
         soyle("\n".join(satir) or "Bekleyen iş yok.")
     elif yazi and not yazi.startswith("/") and d.get("duzelt_bekleyen"):
         no = d.pop("duzelt_bekleyen")
-        if d["postlar"].get(no, {}).get("durum") == "bekliyor":
-            d["postlar"][no]["durum"] = "gecildi"          # eski sürüm artık onaylanamaz
-            d["konular"].insert(0, {"konu": d["postlar"][no]["konu"], "pmid": d["postlar"][no].get("pmid", []), "gun": "", "durum": "sirada", "deneme": 0, "not": yazi[:1000], "eski": no})
-            soyle("Tamam, yeni sürümü hazırlıyorum.")
+        durum = d["postlar"].get(no, {}).get("durum")
+        if durum not in ("bekliyor", "onayli"):
+            soyle(f"Post {no} artık değiştirilemiyor.")
+        else:
+            d["postlar"][no]["durum"] = "duzeltiliyor"     # yeni hali gelene kadar onaylanamaz; olmazsa geri döner
+            d["konular"].insert(0, {"konu": d["postlar"][no]["konu"], "pmid": d["postlar"][no].get("pmid", []), "gun": "", "durum": "sirada", "deneme": 0, "not": yazi[:1000], "eski": no, "eski_durum": durum})
+            mola = d.get("gemini_bekle", "")
+            soyle("Tamam, yalnız istediğin yeri değiştiriyorum. " + (f"Gemini şu an molada, {mola[11:16]} gibi başlarım." if simdi().isoformat() < mola else "Birkaç dakika sürebilir."))
     elif yazi in ("/start", "/yardim"):
-        soyle("Her sabah konu öneririm, onayladığın postlardan her gün 1 tanesini 19:00'dan sonra paylaşırım. Kendi konun için: /konu <konu>. Yeni tarama: /tara. Bekleyenler: /durum. Bilgisayarda üretilecek görseller: /gorseller. Claude'a şema çizdir: /sema <ne çizilsin>")
+        soyle("Her sabah konu öneririm, onayladığın postlardan her gün 1 tanesini 19:00'dan sonra paylaşırım. Kendi konun için: /konu <konu>. Yeni tarama: /tara. Bekleyenler: /durum. Değiştirmek için ✏️ Değiştir'e bas ya da posta yanıt yaz. Bilgisayarda üretilecek görseller: /gorseller. Claude'a şema çizdir: /sema <ne çizilsin>")
 
 
 # ---------------------------------------------------------------- adımlar
@@ -204,13 +219,20 @@ def post_hazirla(d: dict) -> None:
         raise
     except Exception as e:  # noqa: BLE001
         print("  ! hazırlanamadı:", e)
-        if k["deneme"] >= 3:
+        if k.get("eski") and (isinstance(e, metin.Yapilamadi) or k["deneme"] >= 2):
+            k["durum"] = "olmadi"
+            d["postlar"][k["eski"]]["durum"] = k.get("eski_durum", "bekliyor")
+            soyle(f"Post {k['eski']} için bu değişikliği yapamadım: {str(e)[:400]}\nEski hali duruyor" + (", onayı da geçerli." if k.get("eski_durum") == "onayli" else "; yukarıdaki düğmeleri hâlâ çalışıyor.") + " Bu mesaja yanıt yazıp başka türlü isteyebilirsin.")
+        elif k["deneme"] >= 3:
             k["durum"] = "olmadi"
             soyle(f"Bu konuyu hazırlayamadım: {k['konu']}\nSebep: {str(e)[:300]}")
         durum_yaz(d)
         return
     k["durum"] = "hazir"
     p = d["postlar"][pid] = {"konu": k["konu"], "pmid": k.get("pmid", []), "durum": "bekliyor", "post": post, "kart": len(yollar), "tarih": simdi().date().isoformat(), "gosterildi": False}
+    if k.get("eski"):
+        d["postlar"][k["eski"]]["durum"] = "gecildi"       # yeni hali hazır, eskisi artık onaylanamaz
+        p.update(eski=k["eski"], degisiklik=str(post.get("degisiklik") or "")[:400], yapilamadi=str(post.get("yapilamadi") or "")[:400])
     s = next((x for x in post["kartlar"] if x.get("tur") == "sema"), None)
     istek = [post["eksik_gorsel"].strip()] if str(post.get("eksik_gorsel") or "").strip() else []
     if post.get("sema_notu"):
