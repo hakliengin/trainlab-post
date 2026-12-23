@@ -18,6 +18,7 @@ import cizim
 import metin
 import sema
 import tara
+import ortak
 from ortak import GeminiYok, AYAR, KOK, dosya_oku, dosya_yaz, durum_oku, durum_yaz, havuz_oku, havuz_yaz
 
 CIKTI = KOK / "yerel" / "cikti"
@@ -314,6 +315,12 @@ def paylas(d: dict) -> None:
 
 def main() -> int:
     d, hata = durum_oku(), 0
+    ortak.DOLU.update(d.get("gemini_dolu", {}))
+    ortak.SAYAC["kaydir"] = 2 * d.get("gemini_ust_uste", 0)
+    bekliyor = simdi().isoformat() < d.get("gemini_bekle", "")
+    if d.get("ara") and not bekliyor:                      # yarım kalan işin cevapları: kaldığı yerden sür
+        ortak.ARA.update(json.loads(dosya_oku("ara.json") or b"{}"))
+        d["ara"] = False
     for ad, f in (("telegram", telegram_oku), ("arşiv", arsiv), ("konu", konu_oner), ("post", post_hazirla), ("onay", goster), ("paylaşım", paylas)):
         if ad in ("konu", "post") and simdi().isoformat() < d.get("gemini_bekle", ""):
             continue
@@ -324,14 +331,22 @@ def main() -> int:
             print(f"  ! {ad}: {type(e).__name__}: {e}")
             bugun = simdi().date().isoformat()
             if isinstance(e, GeminiYok):
-                d["gemini_bekle"] = (simdi() + dt.timedelta(hours=2)).isoformat()
+                d["gemini_ust_uste"] = 1 if ortak.SAYAC["cevap"] else d.get("gemini_ust_uste", 0) + 1
+                ara = dt.timedelta(minutes=(30, 60, 120)[min(d["gemini_ust_uste"], 3) - 1])      # hata sürdükçe ara uzar
+                d["gemini_bekle"] = (dt.datetime.fromisoformat(ortak.hak_acilis()).astimezone(simdi().tzinfo) if e.bitti else simdi() + ara).isoformat()
+                dosya_yaz("ara.json", json.dumps(ortak.ARA, ensure_ascii=False).encode())
+                d["ara"] = True
             haber = d["hata_haber"] if isinstance(d.get("hata_haber"), dict) else {}
             if haber.get(ad) != bugun:                     # aynı adımın hatası günde bir kez haber verilir
                 d["hata_haber"] = {**haber, ad: bugun}
                 try:
-                    soyle(f"⚠️ Bot hatası ({ad}): {str(e)[:300]}")
+                    soyle(f"⏳ {str(e)[:200]}. Darlamıyorum: saat {d['gemini_bekle'][11:16]} gibi kaldığım yerden sürerim." if isinstance(e, GeminiYok)
+                          else f"⚠️ Bot hatası ({ad}): {str(e)[:300]}")
                 except Exception:  # noqa: BLE001
                     pass
+    if ortak.SAYAC["cevap"] and not d.get("ara"):
+        d["gemini_ust_uste"] = 0
+    d["gemini_dolu"] = {m: t for m, t in ortak.DOLU.items() if t > ortak._utc().isoformat()}
     durum_yaz(d)
     return hata
 

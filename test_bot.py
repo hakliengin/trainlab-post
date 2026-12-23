@@ -157,17 +157,47 @@ def oneri(*v):
 kontrol("antrenman konusu garantili", oneri(("g1", "genel"), ("g2", "genel"), ("g3", "genel"), ("uydurma2", "antrenman"), ("a1", "antrenman")) == ["a1", "g1", "g2"])
 kontrol("genel bitince antrenmanla tamamlandı", oneri(("g1", "genel"), ("a1", "antrenman"), ("a2", "antrenman")) == ["a1", "g1", "a2"])
 kontrol("antrenman yoksa genelle devam", oneri(("g1", "genel"), ("g2", "genel")) == ["g1", "g2"])
-# Gemini hakkı dolunca: konu silinmez, 2 saat beklenir, tek mesaj gider
+# Gemini hakkı dolunca: konu silinmez, ara gittikçe uzar (30 dk, 1 sa, 2 sa), tek mesaj gider
 S = {"sayac": 200, "offset": 10**6, "postlar": {}, "oneriler": {}, "konular": [{"konu": "z", "pmid": [], "gun": "", "durum": "sirada", "deneme": 0}], "son_konu": "2027-01-09", "son_paylasim": ""}
 say = []
 def bitti(*a, **k): say.append(1); raise ortak.GeminiYok("dolu")
 eski_yaz, eski_oku, metin.yaz, bot.durum_oku = metin.yaz, bot.durum_oku, bitti, lambda: S
 once = len(GIDEN)
-for dk in (0, 15, 30, 45):
+ortak.SAYAC["cevap"] = 0
+for dk in (0, 15, 29):
     AN[0] = dt.datetime(2027, 1, 9, 10, dk); bot.main()
 kontrol("Gemini dolunca konu sırada kaldı, bir kez denendi", S["konular"][0]["durum"] == "sirada" and S["konular"][0]["deneme"] == 0 and len(say) == 1)
 kontrol("tek hata mesajı", sum(m == "sendMessage" for m, _ in GIDEN[once:]) == 1)
-AN[0] = dt.datetime(2027, 1, 9, 12, 5); bot.main(); kontrol("2 saat sonra yeniden denedi", len(say) == 2)
+for sa, dk in ((10, 31), (11, 0), (11, 30), (11, 32), (13, 30), (13, 33)):
+    AN[0] = dt.datetime(2027, 1, 9, sa, dk); bot.main()
+kontrol("ara uzayarak yeniden denedi", len(say) == 4 and S["gemini_ust_uste"] == 4)
+# gemini(): soru başına en çok 2 istek, hatadan sonra 1 dk ara, günlük hakkı biten modele bir daha sorulmaz, gelen cevap yeniden sorulmaz
+class YN:
+    def __init__(s, kod, metin="", govde=None): s.status_code, s.ok, s.text, s.g = kod, kod == 200, metin, govde
+    def json(s): return {"candidates": [{"content": {"parts": [{"text": json.dumps(s.g)}]}}]}
+class SahteIstek:
+    RequestException = OSError
+    def post(s, url, **k): SORULAN.append(url.split("/models/")[1].split(":")[0]); return YANIT.pop(0)
+eski_req, eski_time, UYKU, SORULAN = ortak.requests, ortak.time, [], []
+os.environ["GEMINI_API_KEY"] = "x"; ortak.requests = SahteIstek()
+ortak.time = type("T", (), {"sleep": staticmethod(UYKU.append), "time": staticmethod(lambda: 1000.0)}); ortak.DOLU.clear(); ortak.ARA.clear(); ortak.SAYAC.update(cevap=0, kaydir=0, son=0.0)
+MD = ortak.AYAR["modeller"]
+def dene(s):
+    try: return ortak.gemini(s)
+    except ortak.GeminiYok as e: return e
+YANIT = [YN(503)] * 9; e = dene("a"); kontrol("yoğunken en çok 2 istek, arada 1 dk", SORULAN == MD[:2] and UYKU[1] >= 60 and not e.bitti)
+SORULAN.clear(); YANIT = [YN(429, "PerDay"), YN(200, govde={"k": 1})]; kontrol("günlük hak bitince sıradaki model", dene("b") == {"k": 1} and SORULAN == MD[:2])
+SORULAN.clear(); YANIT = [YN(200, govde={"k": 2})]; kontrol("hakkı biten modele sorulmadı", dene("c") == {"k": 2} and SORULAN == MD[1:2])
+SORULAN.clear(); kontrol("aynı soru yeniden sorulmadı", dene("b") == {"k": 1} and SORULAN == [])
+YANIT = [YN(429, "PerDay")] * 9; e = dene("d"); SORULAN.clear(); e2 = dene("e"); kontrol("bütün haklar bitince istek yok", e.bitti and e2.bitti and SORULAN == [])
+# yarım iş kaldığı yerden: ilk cevap saklanır, sonraki çalışma yalnız eksik soruyu sorar
+ortak.DOLU.clear(); ortak.ARA.clear(); SORULAN.clear(); S.update(gemini_bekle="", gemini_ust_uste=0, gemini_dolu={}, ara=False)
+def iki(*a, **k): ortak.gemini("s1"); ortak.gemini("s2"); raise RuntimeError("bitti")
+metin.yaz = iki; YANIT = [YN(200, govde={"k": 1}), YN(503), YN(503)]
+AN[0] = dt.datetime(2027, 1, 9, 15, 0); bot.main(); ortak.ARA.clear(); ilk = len(SORULAN)
+YANIT = [YN(200, govde={"k": 2})]; ortak.SAYAC["cevap"] = 0; AN[0] = dt.datetime(2027, 1, 9, 15, 31); bot.main()
+kontrol("yarım iş kaldığı yerden sürdü", ilk == 3 and len(SORULAN) == 4 and S["konular"][0]["deneme"] == 1 and S["gemini_ust_uste"] == 0 and not S["ara"])
+ortak.requests, ortak.time = eski_req, eski_time; ortak.DOLU.clear(); ortak.ARA.clear()
 metin.yaz, bot.durum_oku = eski_yaz, eski_oku
 # Claude şeması: temiz SVG geçer, izinsiz öğe ve uydurma sayı geçmez, olmazsa kart düz bilgiye döner
 import sema
