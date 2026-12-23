@@ -4,4 +4,3 @@ pillow
 resvg-py
 tzdata
 numpy
-anthropic

@@ -16,6 +16,7 @@ import requests
 
 import cizim
 import metin
+import sema
 import tara
 from ortak import GeminiYok, AYAR, KOK, dosya_oku, dosya_yaz, durum_oku, durum_yaz, havuz_oku, havuz_yaz
 
@@ -111,6 +112,16 @@ def isle(d: dict, u: dict) -> None:
     elif yazi == "/tara":
         d["tara_simdi"] = True
         soyle("Tarıyorum.")
+    elif yazi.startswith("/sema "):
+        if not sema.acik():
+            return soyle("Claude aboneliği bağlı değil: GitHub'da CLAUDE_CODE_OAUTH_TOKEN yok.")
+        soyle("Claude çiziyor, birkaç dakika sürebilir.")
+        istek = yazi[6:].strip()[:600]
+        try:
+            svg = sema.ciz({"baslik": "Şema", "metin": istek, "istek": istek})
+        except (sema.CizilemediHatasi, ValueError) as e:
+            return soyle(f"Çizemedi: {str(e)[:300]}")
+        tg("sendPhoto", {"photo": ("sema.png", cizim.svg_png(svg, sema.EN * 2))}, chat_id=os.environ["TELEGRAM_CHAT_ID"])
     elif yazi == "/gorseller":
         soyle("\n\n".join(f"🎨 {n} ({i['konu']}): {i['istek']}" for n, i in bekleyen_gorseller(d).items()) or "Bekleyen görsel isteği yok.")
     elif yazi == "/durum":
@@ -124,7 +135,7 @@ def isle(d: dict, u: dict) -> None:
             d["konular"].insert(0, {"konu": d["postlar"][no]["konu"], "pmid": d["postlar"][no].get("pmid", []), "gun": "", "durum": "sirada", "deneme": 0, "not": yazi[:1000], "eski": no})
             soyle("Tamam, yeni sürümü hazırlıyorum.")
     elif yazi in ("/start", "/yardim"):
-        soyle("Her sabah konu öneririm, onayladığın postlardan her gün 1 tanesini 19:00'dan sonra paylaşırım. Kendi konun için: /konu <konu>. Yeni tarama: /tara. Bekleyenler: /durum. Bilgisayarda üretilecek görseller: /gorseller")
+        soyle("Her sabah konu öneririm, onayladığın postlardan her gün 1 tanesini 19:00'dan sonra paylaşırım. Kendi konun için: /konu <konu>. Yeni tarama: /tara. Bekleyenler: /durum. Bilgisayarda üretilecek görseller: /gorseller. Claude'a şema çizdir: /sema <ne çizilsin>")
 
 
 # ---------------------------------------------------------------- adımlar

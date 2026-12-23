@@ -177,11 +177,14 @@ for ad, kotu in (("uydurma sayı", IYI.replace("%8", "%80")), ("dış görsel", 
     try: sema.temizle(kotu, "kuvvet %8 arttı"); kontrol(ad + " yakalandı", False)
     except ValueError: kontrol(ad + " yakalandı", True)
 SK = {"tur": "sema", "etiket": "a", "baslik": "Kas nasıl büyür", "metin": "Kas gerilir. Sonra %8 kalınlaşır.", "istek": "kas lifi"}
-os.environ["ANTHROPIC_API_KEY"] = "x"; CEVAP = [IYI, '{"sorunlar": ["yazı kesik"]}', IYI, '{"sorunlar": []}']; sema._sor = lambda *a, **k: CEVAP.pop(0)
+os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = "x"; CEVAP = [IYI, '{"sorunlar": ["yazı kesik"]}', IYI, '{"sorunlar": []}']; sema._sor = lambda *a, **k: CEVAP.pop(0)
 P = {"kartlar": [dict(SK)]}; sema.tamamla(P); kontrol("şema bir düzeltmeyle çizildi", P["kartlar"][0]["svg"] == IYI and not CEVAP)
 bot.cizim.ciz(P, bot.CIKTI / "sema"); kontrol("çizim metin denetimine karışmıyor", "svg" not in metin._kart_metinleri({**P, "aciklama": ""}))
 CEVAP = [IYI, '{"sorunlar": ["kötü"]}'] * 2; P = {"kartlar": [dict(SK)]}; sema.tamamla(P); kontrol("geçmeyen şema düz karta döndü", P["kartlar"][0]["tur"] == "madde" and "kötü" in P["sema_notu"])
-os.environ.pop("ANTHROPIC_API_KEY"); P = {"kartlar": [dict(SK)]}; sema.tamamla(P); kontrol("anahtar yoksa post durmadı", P["kartlar"][0]["tur"] == "madde")
+os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN"); P = {"kartlar": [dict(SK)]}; sema.tamamla(P); kontrol("anahtar yoksa post durmadı", P["kartlar"][0]["tur"] == "madde")
+os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = "x"; CEVAP = [IYI, '{"sorunlar": []}']
+bot.isle({}, {"message": {"chat": {"id": 1}, "text": "/sema kuvvet %8 arttı"}}); kontrol("/sema çizimi Telegram'a gitti", GIDEN[-1][0] == "sendPhoto")
+os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN"); bot.isle({}, {"message": {"chat": {"id": 1}, "text": "/sema x"}}); kontrol("anahtarsız /sema açıkça söyledi", "bağlı değil" in GIDEN[-1][1]["text"])
 # görsel isteği: Telegram'da numarayla sorulur, üretilince listeden düşer
 S = {"sayac": 300, "offset": 0, "postlar": {}, "oneriler": {}, "konular": [{"konu": "z", "pmid": [], "gun": "", "durum": "sirada", "deneme": 0}], "son_konu": "", "son_paylasim": ""}
 metin.yaz = lambda *a, **k: {**copy.deepcopy(ORNEK), "eksik_gorsel": "kettlebell swing, yandan"}

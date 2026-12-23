@@ -2,11 +2,14 @@
 Bilgisayar kapalıyken GitHub'da çalışır. Çizim çıkmazsa post durmaz: kart düz bilgi kartına döner, sebebi Telegram'da görünür."""
 from __future__ import annotations
 
-import base64
 import json
 import os
 import re
+import shutil
+import subprocess
+import tempfile
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import cizim
 from ortak import AYAR
@@ -28,28 +31,32 @@ class CizilemediHatasi(RuntimeError):
 
 
 def acik() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY")) and AYAR.get("claude_cizim", {}).get("acik", False)
+    return bool(os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")) and AYAR.get("claude_cizim", {}).get("acik", False)
 
 
-def _sor(icerik, sema: dict | None = None) -> str:
-    import anthropic
-    a = AYAR["claude_cizim"]
-    cikti = {"effort": a["caba"], **({"format": {"type": "json_schema", "schema": sema}} if sema else {})}
-    try:
-        with anthropic.Anthropic(timeout=600, max_retries=2).beta.messages.stream(
-                model=a["model"], max_tokens=32000, system=KURAL, output_config=cikti, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-                messages=[{"role": "user", "content": icerik}]) as s:
-            y = s.get_final_message()
-    except anthropic.AuthenticationError as e:
-        raise CizilemediHatasi("Claude anahtarı geçersiz") from e
-    except anthropic.APIStatusError as e:
-        raise CizilemediHatasi(f"Claude {e.status_code}: {str(e.message)[:150]}") from e
-    except anthropic.APIConnectionError as e:
-        raise CizilemediHatasi("Claude'a ulaşılamadı") from e
-    print(f"  Claude: {y.usage.input_tokens} giriş, {y.usage.output_tokens} çıkış token")
-    if y.stop_reason != "end_turn":
-        raise CizilemediHatasi(f"Claude yanıtı yarım kaldı ({y.stop_reason})")
-    return "".join(b.text for b in y.content if b.type == "text")
+def _sor(istem: str, png: bytes | None = None) -> str:
+    """Claude Code'u kullanıcının aboneliğiyle çalıştırır (ücretli API yok). Boş klasörde, yalnız dosya okuma izniyle; öbür anahtarları görmez."""
+    if not shutil.which("claude"):
+        subprocess.run("npm install -g @anthropic-ai/claude-code", shell=True, timeout=300, capture_output=True)
+    komut = shutil.which("claude")
+    if not komut:
+        raise CizilemediHatasi("Claude komutu kurulamadı")
+    gizli = ("GEMINI_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "IG_USER_ID", "IG_ACCESS_TOKEN", "GH_TOKEN", "GITHUB_TOKEN", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
+    with tempfile.TemporaryDirectory() as kl:
+        if png:
+            (Path(kl) / "sema.png").write_bytes(png)
+        try:
+            r = subprocess.run([komut, "-p", "--model", AYAR["claude_cizim"]["model"], "--max-turns", "4", "--allowedTools", "Read", "--output-format", "json"],
+                               input=istem, capture_output=True, text=True, encoding="utf-8", timeout=600, cwd=kl,
+                               env={k: v for k, v in os.environ.items() if k not in gizli})
+            d = json.loads(r.stdout)
+        except subprocess.TimeoutExpired as e:
+            raise CizilemediHatasi("Claude 10 dakikada bitiremedi") from e
+        except ValueError as e:
+            raise CizilemediHatasi(f"Claude cevap vermedi (çıkış {r.returncode}): {(r.stderr or r.stdout)[:150]}") from e
+    if d.get("is_error") or not d.get("result"):           # abonelik limiti dolduysa da buraya düşer
+        raise CizilemediHatasi(f"Claude: {str(d.get('result') or d.get('subtype'))[:150]}")
+    return d["result"]
 
 
 def temizle(ham: str, metin: str) -> str:
@@ -81,11 +88,14 @@ def temizle(ham: str, metin: str) -> str:
 
 
 def denetle(png: bytes, istek: str) -> list[str]:
-    d = json.loads(_sor([{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": base64.standard_b64encode(png).decode()}},
-                         {"type": "text", "text": "Şimdi çizmiyor, bu bitmiş şemayı denetliyorsun. Yayını durduracak sorunları yaz: üst üste binen ya da kesilen yazı, okunmayan etiket, yanlış yeri gösteren çizgi, "
-                          "anatomik ya da bilimsel yanlış, bozuk Türkçe, istekle uyuşmayan çizim, ne olduğu anlaşılmayan şekil. Zevk meselesini yazma; sorun yoksa boş liste.\n\n" + istek}],
-                        {"type": "object", "properties": {"sorunlar": {"type": "array", "items": {"type": "string"}}}, "required": ["sorunlar"], "additionalProperties": False}))
-    return d["sorunlar"]
+    ham = _sor("Bu klasördeki sema.png bitmiş bir eğitim şeması. Read ile aç, bak ve yayını durduracak sorunları yaz: üst üste binen ya da kesilen yazı, okunmayan etiket, yanlış yeri "
+               "gösteren çizgi, anatomik ya da bilimsel yanlış, bozuk Türkçe, istekle uyuşmayan çizim, ne olduğu anlaşılmayan şekil. Zevk meselesini yazma; sorun yoksa boş liste.\n"
+               'Yalnız JSON döndür: {"sorunlar": ["..."]}\n\n' + istek, png)
+    m = re.search(r"\{.*\}", ham, re.S)
+    d = json.loads(m.group(0)) if m else {}
+    if not isinstance(d.get("sorunlar"), list):
+        raise CizilemediHatasi("çizim denetimi okunamadı")   # okunamayan denetim geçti sayılmaz
+    return [str(x) for x in d["sorunlar"]]
 
 
 def ciz(k: dict) -> str:
@@ -93,7 +103,7 @@ def ciz(k: dict) -> str:
     istek = f"KART BAŞLIĞI: {k['baslik']}\nKART METNİ: {k['metin']}\nÇİZİLECEK: {k['istek']}"
     svg, sorun = "", []
     for _ in range(AYAR["claude_cizim"]["deneme"]):
-        ham = _sor(istek + (f"\n\nÖNCEKİ ÇİZİM:\n{svg}\n\nDÜZELTİLECEK SORUNLAR:\n- " + "\n- ".join(sorun) if sorun else ""))
+        ham = _sor(KURAL + "\n\n" + istek + (f"\n\nÖNCEKİ ÇİZİM:\n{svg}\n\nDÜZELTİLECEK SORUNLAR:\n- " + "\n- ".join(sorun) if sorun else ""))
         try:
             svg = temizle(ham, metin)
             png = cizim.svg_png(svg, EN)

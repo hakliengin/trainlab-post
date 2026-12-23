@@ -6,7 +6,7 @@ Akış: tarama (Instagram arşivi + YouTube + popülerler + PubMed) -> makale da
 
 - `ayar.yaml`: odak, hesaplar, aramalar, günler. `paylasim_acik: true`: yalnız Telegram'da onaylanan post paylaşılır. `false`: onaylanan post da dosya olarak Telegram'a gelir.
 - Test: `python test_bot.py` (ağa çıkmaz)
-- Gizli anahtarlar (GitHub Secrets, kullanıcı girer): GEMINI_API_KEY, ANTHROPIC_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, IG_USER_ID, IG_ACCESS_TOKEN
+- Gizli anahtarlar (GitHub Secrets, kullanıcı girer): GEMINI_API_KEY, CLAUDE_CODE_OAUTH_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, IG_USER_ID, IG_ACCESS_TOKEN
 - Telegram: `/tara` yeni öneri, `/konu <konu>` kendi konun, `/durum` bekleyenler
-- Görseller: hep aynı adam (`kaynaklar\hareket_kutuphanesi`). Yeni fotoğraf kütüphaneye konur, `araclar\post_gorselleri.py` FOTO listesine eklenir, çalıştırılır. Fotoğrafın anlatamadığı şemayı `sema.py` Claude'a çizdirir (ANTHROPIC_API_KEY, ücretli). Claude çizemezse ya da adamın yeni pozu gerekiyorsa bot Telegram'da `Görsel lazım (G12)` yazar; liste `/gorseller` ve `veri` dalındaki durum.json `gorsel_istekleri`. Bilgisayarda üretilir, yüklenir, numarası ayar.yaml `uretilen_gorseller`e yazılır, post Telegram'da Düzelt ile yenilenir.
+- Görseller: hep aynı adam (`kaynaklar\hareket_kutuphanesi`). Yeni fotoğraf kütüphaneye konur, `araclar\post_gorselleri.py` FOTO listesine eklenir, çalıştırılır. Fotoğrafın anlatamadığı şemayı `sema.py` Claude'a çizdirir (CLAUDE_CODE_OAUTH_TOKEN: abonelik, ücretli API değil). Claude çizemezse ya da adamın yeni pozu gerekiyorsa bot Telegram'da `Görsel lazım (G12)` yazar; liste `/gorseller` ve `veri` dalındaki durum.json `gorsel_istekleri`. Bilgisayarda üretilir, yüklenir, numarası ayar.yaml `uretilen_gorseller`e yazılır, post Telegram'da Düzelt ile yenilenir.
 - Anatomi görselleri: Z-Anatomy (CC BY-SA 4.0). İkonlar: Lucide (ISC).
