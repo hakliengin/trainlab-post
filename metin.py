@@ -125,7 +125,7 @@ def gorsel_onar(post: dict) -> None:
                               "maddeler": [{"ad": "Ne oluyor?", "metin": c[0]}, {"ad": "Bunun anlamı", "metin": " ".join(c[1:])}]}
 
 
-def denetle(post: dict, kaynaklar: dict, sart: list[str] | None = None) -> list[str]:
+def denetle(post: dict, kaynaklar: dict, sart: list[str] | None = None, sema_siniri: int = 1) -> list[str]:
     """Boş liste = geçti. Kod denetimi; anlam denetimi ayrı (anlam_denetimi)."""
     h, kartlar = [], post.get("kartlar") or []
     if not 5 <= len(kartlar) <= 8:
@@ -146,8 +146,8 @@ def denetle(post: dict, kaynaklar: dict, sart: list[str] | None = None) -> list[
             h.append(f"kart {i}: soldaki görsel gerçek bir hata değil; HATA ÇİFTLERİ dışında hareket, sayi ya da madde kartı kullan")
         if k.get("tur") == "hareket" and not _hareket_cifti(k):
             h.append(f"kart {i}: hareket kartı aynı hareketin iki aşamasını ister (adın başı aynı, numarası farklı)")
-        if k.get("tur") == "sema" and (not str(k.get("istek") or "").strip() or sum(x.get("tur") == "sema" for x in kartlar) > 1):
-            h.append(f"kart {i}: en çok 1 sema kartı olur ve istek alanı dolu olmalı")
+        if k.get("tur") == "sema" and (not str(k.get("istek") or "").strip() or sum(x.get("tur") == "sema" for x in kartlar) > sema_siniri):
+            h.append(f"kart {i}: en çok {sema_siniri} sema kartı olur ve istek alanı dolu olmalı")
         if k.get("tur") == "foto" and not _foto_mu(k.get("gorsel")):
             h.append(f"kart {i}: foto kartında FOTOĞRAF ya da DETAYLI görsel olmalı; yoksa sayi ya da madde kartı kullan")
         if k.get("gorsel") == "anatomi_lat" and not re.search(r"kanat|sırt", f"{k.get('baslik')} {k.get('metin')}".lower()):
@@ -217,6 +217,7 @@ JSON'a şu alanları da ekle:
 "stil": {"hepsi" ya da "kart no": {"renk": "turuncu|mavi|yesil|sari|kirmizi", "yazi": "buyuk|normal|kucuk", "kalin": true|false}}
 Yazı rengi, boyu, kalınlığı yalnız stil ile değişir (kart içeriğine dokunma, degisen listesine yazma); eski stil sürecekse aynen yaz. Yazı tipi, yerleşim ve logo değiştirilemez.
 Görsel isteğinde GÖRSELLER listesinden uygun olanı koy; listede yoksa yakınını UYDURMA: gerekeni eksik_gorsel alanına ve yapilamadi alanına yaz.
+Kullanıcı görseli Claude'un çizmesini, yeniden çizmesini ya da daha detaylı çizim isterse o kartı sema kartına çevir (zaten sema ise yine sema): başlık ve metin aynı kalsın, istek alanına kullanıcının istediği ayrıntılarla yeni ve dolu bir tarif yaz, kartı degisen listesine ekle. Bu modda en çok 3 sema kartı olabilir. Claude şema, kesit ve anatomi çizer; insan fotoğrafı ya da adamın yeni pozunu çizemez, o istenirse eksik_gorsel ve yapilamadi alanına yaz. Kapak ve kapanış sema olamaz.
 İstek kaynakların desteklemediği bir bilgi istiyorsa yazma, yapilamadi alanında söyle.
 """
 
@@ -281,11 +282,13 @@ def yaz(konu: str, not_: str = "", eski: dict | None = None, pmidler: list[str] 
         if eski and not_:
             degisikligi_uygula(post, tam, kaynaklar)
         gorsel_onar(post)
-        sorun = denetle(post, kaynaklar, pmidler)
+        sorun = denetle(post, kaynaklar, pmidler, 3 if eski and not_ else 1)
         if not sorun:
             sorun = anlam_denetimi(post, kaynaklar)
         if not sorun:
             sema.tamamla(post)
+            if eski and post.get("sema_notu"):             # istenen çizim olmadı: kartı yazıya çevirip bozma, eski post kalsın
+                raise Yapilamadi(f"Claude çizemedi ({post['sema_notu']})")
             post["konu"] = konu
             post["aciklama"] = aciklama(post, kaynaklar)
             return post

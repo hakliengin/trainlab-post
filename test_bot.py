@@ -199,6 +199,7 @@ YANIT = [YN(200, govde={"k": 2})]; ortak.SAYAC["cevap"] = 0; AN[0] = dt.datetime
 kontrol("yarım iş kaldığı yerden sürdü", ilk == 3 and len(SORULAN) == 4 and S["konular"][0]["deneme"] == 1 and S["gemini_ust_uste"] == 0 and not S["ara"])
 ortak.requests, ortak.time = eski_req, eski_time; ortak.DOLU.clear(); ortak.ARA.clear()
 metin.yaz, bot.durum_oku = eski_yaz, eski_oku
+import sema
 # değişiklik isteği: yalnız istenen kart değişir, yazı ayarı çizime işler, olmazsa eski post geri gelir
 K1 = {"1": {**K["1"], "yazar": "Y", "yil": "2020", "baslik": "b", "dergi": "d", "doi": "", }}
 ESKI = copy.deepcopy(ORNEK); ESKI["iddialar"] = [dict(i)]; ESKI["aciklama"] = "eski açıklama\n\nKaynaklar:\n• x\n\n#a"; ESKI["etiketler"] = ["#a"]
@@ -220,6 +221,20 @@ bot.cizim.ciz(S2, bot.CIKTI / "stil"); bot.cizim.ciz({**ESKI, "stil": {"hepsi": 
 Y = copy.deepcopy(ESKI); Y.update(degisen=[], yapilamadi="Yazı tipi değiştirilemiyor."); model(Y)
 try: GERCEK_YAZ("k", "yazı tipini değiştir", ESKI, ["1"]); kontrol("yapılamayan istek söylendi", False)
 except metin.Yapilamadi as e: kontrol("yapılamayan istek söylendi", "Yazı tipi" in str(e))
+# "Claude çizsin": yalnız o kart şemaya döner; çizemezse eski post bozulmaz
+os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = "x"; tamam, CIZILEN = sema.ciz, []
+sema.ciz = lambda k: CIZILEN.append(k["istek"]) or "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 936 600'></svg>"
+Y = copy.deepcopy(ESKI); Y["kartlar"][2] = {"tur": "sema", "etiket": "a", "baslik": "Kas nasıl çeker", "metin": "Kas kısalır. Kemik döner.", "istek": "pazı kası ve ön kol"}; Y.update(degisen=[3], degisiklik="3. kartı Claude çizdi")
+model(Y); S3 = GERCEK_YAZ("k", "3. kartı Claude çizsin", ESKI, ["1"])
+kontrol("istenen kartı Claude çizdi", CIZILEN == ["pazı kası ve ön kol"] and S3["kartlar"][2]["svg"] and S3["kartlar"][3:] == ESKI["kartlar"][3:])
+Y = copy.deepcopy(S3); Y["kartlar"][2].pop("svg"); Y["kartlar"][2]["istek"] = "daha detaylı pazı"; Y["kartlar"][3] = {**Y["kartlar"][2], "istek": "dirsek"}; Y.update(degisen=[3, 4])
+model(Y); GERCEK_YAZ("k", "3 ve 4 daha detaylı", S3, ["1"]); kontrol("beğenilmeyen şema yeniden çizildi", CIZILEN[1:] == ["daha detaylı pazı", "dirsek"])
+def cizemez(k): raise sema.CizilemediHatasi("limit dolu")
+sema.ciz = cizemez
+try: GERCEK_YAZ("k", "3 daha detaylı", S3, ["1"]); kontrol("çizemeyince eski post bozulmadı", False)
+except metin.Yapilamadi as e: kontrol("çizemeyince eski post bozulmadı", "limit dolu" in str(e))
+sema.ciz = tamam; os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN")
+Y = copy.deepcopy(ESKI); Y.update(degisen=[], yapilamadi="Yazı tipi değiştirilemiyor."); model(Y)
 def ds(**k): return {"sayac": 300, "offset": 0, "oneriler": {}, "konular": [], "son_konu": "", "son_paylasim": "", "postlar": {"9": {"konu": "z", "pmid": [], "durum": k.get("durum", "bekliyor"), "post": copy.deepcopy(ESKI), "kart": 5, "gosterildi": True}}}
 def mesaj(d, **m): bot.isle(d, {"message": {"chat": {"id": 1}, **m}})
 def dugme(d, v): bot.isle(d, {"callback_query": {"id": "q", "data": v, "message": {"chat": {"id": 1}}}})

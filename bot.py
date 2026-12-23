@@ -113,7 +113,7 @@ def isle(d: dict, u: dict) -> None:
             return soyle(f"Post {no} reddedildi, paylaşılmayacak.")
         if komut == "duzelt":
             d["duzelt_bekleyen"] = no
-            return soyle(f"Post {no} için ne değişsin? Tek mesajda yaz. Örnek:\n• Kapak yazısı daha kısa olsun\n• 3. karttaki görsel şınav olsun\n• 2. kartın yazısı büyük ve kalın olsun\n• Rengi mavi yap\n"
+            return soyle(f"Post {no} için ne değişsin? Tek mesajda yaz. Örnek:\n• Kapak yazısı daha kısa olsun\n• 3. karttaki görsel şınav olsun\n• 3. kartın görselini beğenmedim, Claude daha detaylı çizsin\n• 2. kartın yazısı büyük ve kalın olsun\n• Rengi mavi yap\n"
                          "Söylemediğin yerler aynı kalır.", cevap="Ne değişsin?")
         return
     yazi = (m.get("text") or "").strip()
