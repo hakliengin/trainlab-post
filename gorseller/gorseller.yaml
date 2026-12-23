@@ -1,81 +1,6 @@
-barfiks_alt:
-  aciklama: 'barfiks: barda kollar düz asılı'
-  atif: ''
-barfiks_tepe:
-  aciklama: 'barfiks: çene bar hizasında, sırt ve ön kol vurgulu'
-  atif: ''
-barfiks_orta:
-  aciklama: 'barfiks: yarı yolda, dirsek bükülü'
-  atif: ''
-barfiks_sallanma:
-  aciklama: 'barfiks: bacaklar öne savrulmuş'
-  atif: ''
-lat_pulldown:
-  aciklama: 'lat pulldown: bar göğüs üstünde'
-  atif: ''
-squat_alt:
-  aciklama: 'squat: alt pozisyon'
-  atif: ''
-bench_press:
-  aciklama: bench press
-  atif: ''
-hip_thrust:
-  aciklama: 'hip thrust: tepe'
-  atif: ''
-rdl:
-  aciklama: 'romanian deadlift: alt pozisyon'
-  atif: ''
-seated_row:
-  aciklama: 'oturarak row: çekiş sonu'
-  atif: ''
-curl:
-  aciklama: 'dumbbell curl: tepe'
-  atif: ''
-overhead_press:
-  aciklama: 'omuz press: tepe'
-  atif: ''
-sinav:
-  aciklama: 'şınav: alt pozisyon'
-  atif: ''
-calf_raise:
-  aciklama: 'calf raise: tepe'
-  atif: ''
-lunge:
-  aciklama: 'lunge: alt pozisyon'
-  atif: ''
-yuruyus:
-  aciklama: yürüyüş
-  atif: ''
-kosu:
-  aciklama: 'koşu: adım açık'
-  atif: ''
-kosu_fren:
-  aciklama: 'koşu: ayak gövdenin çok önüne basıyor (uzun adım)'
-  atif: ''
-egimli_yuruyus:
-  aciklama: eğimli bantta yürüyüş
-  atif: ''
-otur_kalk:
-  aciklama: sandalyeden kalkma
-  atif: ''
-leg_extension:
-  aciklama: 'leg extension: tepe'
-  atif: ''
-pushdown:
-  aciklama: triceps pushdown
-  atif: ''
-kalca_esneme:
-  aciklama: kalça önü esnetme
-  atif: ''
 anatomi_lat:
   aciklama: 'anatomi: kanat kası (latissimus) arkadan, turuncu'
   atif: Z-Anatomy (CC BY-SA 4.0)
-omuz_yukari:
-  aciklama: 'barda arkadan: omuzlar kulaklarda'
-  atif: ''
-omuz_asagi:
-  aciklama: 'barda arkadan: omuzlar aşağı inmiş, sırt vurgulu'
-  atif: ''
 simge_beslenme:
   aciklama: 'SİMGE: tabak, beslenme konusu'
   atif: ''
@@ -120,6 +45,8 @@ d_barfiks_omuz_yukari:
     yer:
     - 0.5
     - 0.55
+  dene:
+  - d_barfiks_omuz_asagi
 d_barfiks_omuz_asagi:
   aciklama: 'DETAYLI barfiks arkadan: kollar uzun, omuzlar aşağıda, kanat kasları
     vurgulu'
@@ -145,6 +72,8 @@ d_barfiks_sallanma:
   - 0.1
   - 1
   - 0.8
+  dene:
+  - d_barfiks_tepe
 d_barfiks_tepe:
   aciklama: 'DETAYLI barfiks arkadan: çene bar üstünde, kanat kası ve ön kol vurgulu'
   atif: ''
@@ -153,3 +82,1052 @@ d_barfiks_tepe:
   - 0.05
   - 1
   - 0.65
+  dene:
+  - d_barfiks_omuz_asagi
+squat_yan_1_bas:
+  aciklama: 'FOTOĞRAF squat yandan: ayakta başlangıç'
+  atif: ''
+  kadraj:
+  - 0.296
+  - 0.098
+  - 0.982
+  - 0.943
+  foto: true
+  grup: squat_yan
+  sira: 1
+squat_yan_2_yarim:
+  aciklama: 'FOTOĞRAF squat yandan: yarım iniş, ön bacak ve kalça vurgulu'
+  atif: ''
+  kadraj:
+  - 0.222
+  - 0.137
+  - 0.982
+  - 0.914
+  foto: true
+  grup: squat_yan
+  sira: 2
+  dene:
+  - squat_yan_3_derin
+squat_yan_3_derin:
+  aciklama: 'FOTOĞRAF squat yandan: derin, ön bacak ve kalça vurgulu'
+  atif: ''
+  kadraj:
+  - 0.14
+  - 0.197
+  - 0.982
+  - 0.809
+  foto: true
+  grup: squat_yan
+  sira: 3
+squat_yan_4_dip:
+  aciklama: 'FOTOĞRAF squat yandan: en dip nokta, ön bacak ve kalça vurgulu'
+  atif: ''
+  kadraj:
+  - 0.177
+  - 0.251
+  - 0.982
+  - 0.763
+  foto: true
+  grup: squat_yan
+  sira: 4
+squat_on_3_derin:
+  aciklama: 'FOTOĞRAF squat önden: derin, ön bacak vurgulu'
+  atif: ''
+  kadraj:
+  - 0.081
+  - 0.098
+  - 0.923
+  - 0.877
+  foto: true
+  grup: squat_on
+  sira: 3
+squat_arka_3_derin:
+  aciklama: 'FOTOĞRAF squat arkadan: derin, kalça vurgulu'
+  atif: ''
+  kadraj:
+  - 0.029
+  - 0.172
+  - 0.971
+  - 0.85
+  foto: true
+  grup: squat_arka
+  sira: 3
+barbell_squat_yan_1_bas:
+  aciklama: 'FOTOĞRAF barla squat yandan: ayakta'
+  atif: ''
+  kadraj:
+  - 0.05
+  - 0.09
+  - 0.87
+  - 0.97
+  foto: true
+  grup: barbell_squat_yan
+  sira: 1
+barbell_squat_yan_2_son:
+  aciklama: 'FOTOĞRAF barla squat yandan: aşağıda'
+  atif: ''
+  kadraj:
+  - 0.05
+  - 0.17
+  - 0.9
+  - 0.93
+  foto: true
+  grup: barbell_squat_yan
+  sira: 2
+lunge_yan_1_bas:
+  aciklama: 'FOTOĞRAF lunge yandan: ayakta adım açık'
+  atif: ''
+  kadraj:
+  - 0.166
+  - 0.071
+  - 0.804
+  - 0.966
+  foto: true
+  grup: lunge_yan
+  sira: 1
+lunge_yan_2_son:
+  aciklama: 'FOTOĞRAF lunge yandan: aşağıda'
+  atif: ''
+  kadraj:
+  - 0.077
+  - 0.125
+  - 0.904
+  - 0.885
+  foto: true
+  grup: lunge_yan
+  sira: 2
+bulgarian_yan_1_bas:
+  aciklama: 'FOTOĞRAF bulgarian squat (arka ayak sehpada): yukarıda'
+  atif: ''
+  kadraj:
+  - 0.063
+  - 0.135
+  - 0.849
+  - 0.879
+  foto: true
+  grup: bulgarian_yan
+  sira: 1
+bulgarian_yan_2_son:
+  aciklama: 'FOTOĞRAF bulgarian squat (arka ayak sehpada): aşağıda'
+  atif: ''
+  kadraj:
+  - 0.081
+  - 0.139
+  - 0.882
+  - 0.863
+  foto: true
+  grup: bulgarian_yan
+  sira: 2
+kalca_koprusu_yan_1_bas:
+  aciklama: 'FOTOĞRAF kalça köprüsü yerde: kalça aşağıda'
+  atif: ''
+  kadraj:
+  - 0.033
+  - 0.569
+  - 0.96
+  - 0.834
+  foto: true
+  grup: kalca_koprusu_yan
+  sira: 1
+kalca_koprusu_yan_2_son:
+  aciklama: 'FOTOĞRAF kalça köprüsü yerde: kalça yukarıda'
+  atif: ''
+  kadraj:
+  - 0.014
+  - 0.334
+  - 0.967
+  - 0.712
+  foto: true
+  grup: kalca_koprusu_yan
+  sira: 2
+hip_thrust_yan_1_bas:
+  aciklama: 'FOTOĞRAF hip thrust barla: kalça aşağıda'
+  atif: ''
+  kadraj:
+  - 0.0
+  - 0.175
+  - 0.93
+  - 0.803
+  foto: true
+  grup: hip_thrust_yan
+  sira: 1
+hip_thrust_yan_2_son:
+  aciklama: 'FOTOĞRAF hip thrust barla: kalça yukarıda'
+  atif: ''
+  kadraj:
+  - 0.04
+  - 0.352
+  - 0.926
+  - 0.749
+  foto: true
+  grup: hip_thrust_yan
+  sira: 2
+deadlift_yan_1_bas:
+  aciklama: 'FOTOĞRAF deadlift: başlangıç, sırt düz'
+  atif: ''
+  kadraj:
+  - 0.289
+  - 0.152
+  - 0.826
+  - 0.885
+  foto: true
+  grup: deadlift_yan
+  sira: 1
+deadlift_yan_2_son:
+  aciklama: 'FOTOĞRAF deadlift: ayakta bitiş'
+  atif: ''
+  kadraj:
+  - 0.34
+  - 0.129
+  - 0.674
+  - 0.954
+  foto: true
+  grup: deadlift_yan
+  sira: 2
+deadlift_yan_3_hata_kambur:
+  aciklama: 'FOTOĞRAF deadlift HATA: sırt kambur'
+  atif: ''
+  kadraj:
+  - 0.259
+  - 0.121
+  - 0.882
+  - 0.91
+  foto: true
+  grup: deadlift_yan
+  dene:
+  - deadlift_yan_1_bas
+rdl_yan_1_bas:
+  aciklama: 'FOTOĞRAF romanian deadlift: ayakta'
+  atif: ''
+  kadraj:
+  - 0.318
+  - 0.063
+  - 0.726
+  - 0.966
+  foto: true
+  grup: rdl_yan
+  sira: 1
+rdl_yan_2_son:
+  aciklama: 'FOTOĞRAF romanian deadlift: öne eğilmiş, sırt düz'
+  atif: ''
+  kadraj:
+  - 0.144
+  - 0.133
+  - 0.849
+  - 0.96
+  foto: true
+  grup: rdl_yan
+  sira: 2
+baldir_ayakta_yan_1_alcak:
+  aciklama: 'FOTOĞRAF ayakta baldır kaldırma: topuk aşağıda'
+  atif: ''
+  kadraj:
+  - 0.355
+  - 0.09
+  - 0.649
+  - 0.931
+  foto: true
+  grup: baldir_ayakta_yan
+  sira: 1
+baldir_ayakta_yan_2_yukari:
+  aciklama: 'FOTOĞRAF ayakta baldır kaldırma: parmak ucunda, baldır vurgulu'
+  atif: ''
+  kadraj:
+  - 0.351
+  - 0.102
+  - 0.719
+  - 0.964
+  foto: true
+  grup: baldir_ayakta_yan
+  sira: 2
+baldir_ayakta_arka_2_yukari:
+  aciklama: FOTOĞRAF ayakta baldır kaldırma arkadan, baldır vurgulu
+  atif: ''
+  kadraj:
+  - 0.229
+  - 0.059
+  - 0.767
+  - 0.985
+  foto: true
+  grup: baldir_ayakta_arka
+  sira: 2
+baldir_oturarak_yan_1_asagi:
+  aciklama: 'FOTOĞRAF oturarak baldır kaldırma: topuk aşağıda'
+  atif: ''
+  kadraj:
+  - 0.02
+  - 0.12
+  - 0.98
+  - 0.9
+  foto: true
+  grup: baldir_oturarak_yan
+  sira: 1
+baldir_oturarak_yan_2_yukari:
+  aciklama: 'FOTOĞRAF oturarak baldır kaldırma: topuk yukarıda, baldır vurgulu'
+  atif: ''
+  kadraj:
+  - 0.08
+  - 0.12
+  - 0.98
+  - 0.9
+  foto: true
+  grup: baldir_oturarak_yan
+  sira: 2
+leg_curl_oturarak_yan_1_bas:
+  aciklama: 'FOTOĞRAF oturarak leg curl: diz açık'
+  atif: ''
+  kadraj:
+  - 0.022
+  - 0.177
+  - 0.941
+  - 0.797
+  foto: true
+  grup: leg_curl_oturarak_yan
+  sira: 1
+leg_curl_oturarak_yan_2_son:
+  aciklama: 'FOTOĞRAF oturarak leg curl: diz bükülü, arka bacak vurgulu'
+  atif: ''
+  kadraj:
+  - 0.05
+  - 0.1
+  - 0.95
+  - 0.88
+  foto: true
+  grup: leg_curl_oturarak_yan
+  sira: 2
+leg_extension_yan_1_bukulu:
+  aciklama: 'FOTOĞRAF leg extension: diz bükülü'
+  atif: ''
+  kadraj:
+  - 0.214
+  - 0.139
+  - 0.886
+  - 0.861
+  foto: true
+  grup: leg_extension_yan
+  sira: 1
+leg_extension_yan_2_acik:
+  aciklama: 'FOTOĞRAF leg extension: diz açık'
+  atif: ''
+  kadraj:
+  - 0.003
+  - 0.146
+  - 0.96
+  - 0.854
+  foto: true
+  grup: leg_extension_yan
+  sira: 2
+leg_press_yan_2_bukulu:
+  aciklama: 'FOTOĞRAF leg press: diz bükülü'
+  atif: ''
+  kadraj:
+  - 0.026
+  - 0.232
+  - 0.986
+  - 0.79
+  foto: true
+  grup: leg_press_yan
+  sira: 2
+sinav_yan_1_yukari:
+  aciklama: 'FOTOĞRAF şınav yandan: yukarıda'
+  atif: ''
+  kadraj:
+  - 0.018
+  - 0.276
+  - 0.96
+  - 0.72
+  foto: true
+  grup: sinav_yan
+  sira: 1
+sinav_yan_2_asagi:
+  aciklama: 'FOTOĞRAF şınav yandan: aşağıda'
+  atif: ''
+  kadraj:
+  - 0.033
+  - 0.41
+  - 0.963
+  - 0.635
+  foto: true
+  grup: sinav_yan
+  sira: 2
+sinav_on_2_asagi:
+  aciklama: FOTOĞRAF şınav önden
+  atif: ''
+  kadraj:
+  - 0.111
+  - 0.278
+  - 0.897
+  - 0.753
+  foto: true
+  grup: sinav_on
+  sira: 2
+pike_sinav_yan_1_yukari:
+  aciklama: 'FOTOĞRAF pike şınav (kalça havada, omuz için): yukarıda'
+  atif: ''
+  kadraj:
+  - 0.029
+  - 0.367
+  - 0.963
+  - 0.749
+  foto: true
+  grup: pike_sinav_yan
+  sira: 1
+pike_sinav_yan_2_asagi:
+  aciklama: 'FOTOĞRAF pike şınav: baş yere yakın'
+  atif: ''
+  kadraj:
+  - 0.029
+  - 0.418
+  - 0.963
+  - 0.728
+  foto: true
+  grup: pike_sinav_yan
+  sira: 2
+dips_yan_1_yukari:
+  aciklama: 'FOTOĞRAF paralel bar dips: kollar düz'
+  atif: ''
+  kadraj:
+  - 0.148
+  - 0.106
+  - 0.704
+  - 0.828
+  foto: true
+  grup: dips_yan
+  sira: 1
+dips_yan_2_asagi:
+  aciklama: 'FOTOĞRAF paralel bar dips: dirsek bükülü'
+  atif: ''
+  kadraj:
+  - 0.2
+  - 0.098
+  - 0.797
+  - 0.881
+  foto: true
+  grup: dips_yan
+  sira: 2
+bench_press_yan_1_yukari:
+  aciklama: 'FOTOĞRAF bench press: kollar düz'
+  atif: ''
+  kadraj:
+  - 0.02
+  - 0.22
+  - 0.98
+  - 0.82
+  foto: true
+  grup: bench_press_yan
+  sira: 1
+overhead_press_on_1_bas:
+  aciklama: 'FOTOĞRAF omuz press barla: omuz hizasında'
+  atif: ''
+  kadraj:
+  - 0.189
+  - 0.144
+  - 0.834
+  - 0.954
+  foto: true
+  grup: overhead_press_on
+  sira: 1
+overhead_press_on_2_son:
+  aciklama: 'FOTOĞRAF omuz press barla: baş üstünde'
+  atif: ''
+  kadraj:
+  - 0.211
+  - 0.009
+  - 0.997
+  - 0.964
+  foto: true
+  grup: overhead_press_on
+  sira: 2
+yana_acis_on_1_bas:
+  aciklama: 'FOTOĞRAF yana açış (lateral raise): kollar aşağıda'
+  atif: ''
+  kadraj:
+  - 0.151
+  - 0.08
+  - 0.849
+  - 0.96
+  foto: true
+  grup: yana_acis_on
+  sira: 1
+yana_acis_on_2_son:
+  aciklama: 'FOTOĞRAF yana açış (lateral raise): kollar omuz hizasında'
+  atif: ''
+  kadraj:
+  - 0.0
+  - 0.137
+  - 1.0
+  - 0.916
+  foto: true
+  grup: yana_acis_on
+  sira: 2
+bas_ustu_triceps_yan_1_asagi:
+  aciklama: 'FOTOĞRAF baş üstü triceps: dambıl başın arkasında'
+  atif: ''
+  kadraj:
+  - 0.237
+  - 0.094
+  - 0.671
+  - 0.964
+  foto: true
+  grup: bas_ustu_triceps_yan
+  sira: 1
+bas_ustu_triceps_yan_2_yukari:
+  aciklama: 'FOTOĞRAF baş üstü triceps: kollar düz yukarıda'
+  atif: ''
+  kadraj:
+  - 0.34
+  - 0.028
+  - 0.649
+  - 0.962
+  foto: true
+  grup: bas_ustu_triceps_yan
+  sira: 2
+pushdown_yan_1_bukulu:
+  aciklama: 'FOTOĞRAF triceps pushdown: dirsek bükülü'
+  atif: ''
+  kadraj:
+  - 0.314
+  - 0.098
+  - 0.749
+  - 0.968
+  foto: true
+  grup: pushdown_yan
+  sira: 1
+pushdown_yan_2_acik:
+  aciklama: 'FOTOĞRAF triceps pushdown: dirsek açık'
+  atif: ''
+  kadraj:
+  - 0.355
+  - 0.106
+  - 0.7
+  - 0.97
+  foto: true
+  grup: pushdown_yan
+  sira: 2
+dambil_curl_yan_1_asagi:
+  aciklama: 'FOTOĞRAF dambıl curl yandan: kol aşağıda, pazı vurgulu'
+  atif: ''
+  kadraj:
+  - 0.333
+  - 0.094
+  - 0.697
+  - 0.958
+  foto: true
+  grup: dambil_curl_yan
+  sira: 1
+dambil_curl_yan_2_orta:
+  aciklama: 'FOTOĞRAF dambıl curl yandan: yarı yolda, pazı vurgulu'
+  atif: ''
+  kadraj:
+  - 0.25
+  - 0.07
+  - 0.85
+  - 0.97
+  foto: true
+  grup: dambil_curl_yan
+  sira: 2
+dambil_curl_yan_3_yukari:
+  aciklama: 'FOTOĞRAF dambıl curl yandan: yukarıda, pazı vurgulu'
+  atif: ''
+  kadraj:
+  - 0.322
+  - 0.102
+  - 0.782
+  - 0.964
+  foto: true
+  grup: dambil_curl_yan
+  sira: 3
+dambil_curl_on_1_asagi:
+  aciklama: 'FOTOĞRAF dambıl curl önden: aşağıda'
+  atif: ''
+  kadraj:
+  - 0.233
+  - 0.106
+  - 0.767
+  - 0.947
+  foto: true
+  grup: dambil_curl_on
+  sira: 1
+dambil_curl_on_3_yukari:
+  aciklama: 'FOTOĞRAF dambıl curl önden: yukarıda, pazı vurgulu'
+  atif: ''
+  kadraj:
+  - 0.077
+  - 0.086
+  - 0.923
+  - 0.964
+  foto: true
+  grup: dambil_curl_on
+  sira: 3
+barbell_row_yan_1_asagi:
+  aciklama: 'FOTOĞRAF barbell row: kollar aşağıda'
+  atif: ''
+  kadraj:
+  - 0.281
+  - 0.144
+  - 0.871
+  - 0.904
+  foto: true
+  grup: barbell_row_yan
+  sira: 1
+barbell_row_yan_2_cekili:
+  aciklama: 'FOTOĞRAF barbell row: bar karına çekili'
+  atif: ''
+  kadraj:
+  - 0.192
+  - 0.152
+  - 0.867
+  - 0.943
+  foto: true
+  grup: barbell_row_yan
+  sira: 2
+kablo_row_yan_1_uzak:
+  aciklama: 'FOTOĞRAF oturarak kablo row: kollar uzak, kanat kası vurgulu'
+  atif: ''
+  kadraj:
+  - 0.1
+  - 0.131
+  - 1.0
+  - 0.844
+  foto: true
+  grup: kablo_row_yan
+  sira: 1
+kablo_row_yan_2_cekili:
+  aciklama: 'FOTOĞRAF oturarak kablo row: çekili, kanat kası vurgulu'
+  atif: ''
+  kadraj:
+  - 0.0
+  - 0.141
+  - 1.0
+  - 0.83
+  foto: true
+  grup: kablo_row_yan
+  sira: 2
+kablo_row_arka_dar:
+  aciklama: 'FOTOĞRAF oturarak row arkadan: dar tutuş, kanat kası vurgulu'
+  atif: ''
+  kadraj:
+  - 0.129
+  - 0.127
+  - 0.982
+  - 0.859
+  foto: true
+  grup: kablo_row_arka
+kablo_row_arka_genis:
+  aciklama: 'FOTOĞRAF oturarak row arkadan: geniş tutuş'
+  atif: ''
+  kadraj:
+  - 0.092
+  - 0.137
+  - 1.0
+  - 0.846
+  foto: true
+  grup: kablo_row_arka
+kablo_row_tutus_dar:
+  aciklama: 'FOTOĞRAF yakın çekim: dar, avuçlar birbirine bakan tutuş'
+  atif: ''
+  kadraj:
+  - 0
+  - 0.27
+  - 1
+  - 0.62
+  foto: true
+  grup: kablo_row_tutus
+kablo_row_tutus_genis:
+  aciklama: 'FOTOĞRAF yakın çekim: barda geniş tutuş'
+  atif: ''
+  kadraj:
+  - 0
+  - 0.4
+  - 1
+  - 0.75
+  foto: true
+  grup: kablo_row_tutus
+lat_pulldown_arka_1_yukari:
+  aciklama: 'FOTOĞRAF lat pulldown arkadan: kollar yukarıda'
+  atif: ''
+  kadraj:
+  - 0.033
+  - 0.129
+  - 0.963
+  - 0.906
+  foto: true
+  grup: lat_pulldown_arka
+  sira: 1
+lat_pulldown_arka_2_asagi:
+  aciklama: 'FOTOĞRAF lat pulldown arkadan: bar aşağıda'
+  atif: ''
+  kadraj:
+  - 0.007
+  - 0.152
+  - 0.945
+  - 0.883
+  foto: true
+  grup: lat_pulldown_arka
+  sira: 2
+asili_bacak_kaldirma_yan_1_asagi:
+  aciklama: 'FOTOĞRAF barda asılı bacak kaldırma: bacaklar aşağıda'
+  atif: ''
+  kadraj:
+  - 0.355
+  - 0.009
+  - 0.997
+  - 0.968
+  foto: true
+  grup: asili_bacak_kaldirma_yan
+  sira: 1
+asili_bacak_kaldirma_yan_2_yukari:
+  aciklama: 'FOTOĞRAF barda asılı bacak kaldırma: bacaklar yukarıda'
+  atif: ''
+  kadraj:
+  - 0.033
+  - 0.009
+  - 0.997
+  - 0.67
+  foto: true
+  grup: asili_bacak_kaldirma_yan
+  sira: 2
+bacak_indirme_yan_1_yukari:
+  aciklama: 'FOTOĞRAF yatarak bacak indirme: bacaklar dik'
+  atif: ''
+  kadraj:
+  - 0.048
+  - 0.148
+  - 0.967
+  - 0.823
+  foto: true
+  grup: bacak_indirme_yan
+  sira: 1
+bacak_indirme_yan_2_asagi:
+  aciklama: 'FOTOĞRAF yatarak bacak indirme: bacaklar yere yakın'
+  atif: ''
+  kadraj:
+  - 0.014
+  - 0.406
+  - 0.978
+  - 0.604
+  foto: true
+  grup: bacak_indirme_yan
+  sira: 2
+bird_dog_yan_uzanmis:
+  aciklama: 'FOTOĞRAF bird dog: karşı kol ve bacak uzanmış'
+  atif: ''
+  kadraj:
+  - 0.0
+  - 0.354
+  - 1.0
+  - 0.662
+  foto: true
+  grup: bird_dog_yan
+mekik_yan_1_bas:
+  aciklama: 'FOTOĞRAF mekik: yerde'
+  atif: ''
+  kadraj:
+  - 0.029
+  - 0.387
+  - 0.978
+  - 0.646
+  foto: true
+  grup: mekik_yan
+  sira: 1
+mekik_yan_2_son:
+  aciklama: 'FOTOĞRAF mekik: yukarıda'
+  atif: ''
+  kadraj:
+  - 0.018
+  - 0.307
+  - 0.949
+  - 0.664
+  foto: true
+  grup: mekik_yan
+  sira: 2
+plank_yan_dogru:
+  aciklama: 'FOTOĞRAF plank: vücut düz çizgide'
+  atif: ''
+  kadraj:
+  - 0.007
+  - 0.396
+  - 0.96
+  - 0.646
+  foto: true
+  grup: plank_yan
+superman_yan:
+  aciklama: 'FOTOĞRAF superman: yüzüstü, göğüs ve bacaklar havada'
+  atif: ''
+  kadraj:
+  - 0.018
+  - 0.369
+  - 0.971
+  - 0.629
+  foto: true
+  grup: superman_yan
+yan_plank_on:
+  aciklama: FOTOĞRAF yan plank
+  atif: ''
+  kadraj:
+  - 0.059
+  - 0.115
+  - 0.978
+  - 0.788
+  foto: true
+  grup: yan_plank_on
+kosu_yan_1_temas:
+  aciklama: 'FOTOĞRAF koşu: ayak yere basıyor'
+  atif: ''
+  kadraj:
+  - 0.063
+  - 0.104
+  - 0.908
+  - 0.904
+  foto: true
+  grup: kosu_yan
+  sira: 1
+kosu_yan_2_ucus:
+  aciklama: 'FOTOĞRAF koşu: havada'
+  atif: ''
+  kadraj:
+  - 0.051
+  - 0.125
+  - 0.949
+  - 0.879
+  foto: true
+  grup: kosu_yan
+  sira: 2
+yuruyus_yan:
+  aciklama: FOTOĞRAF yürüyüş
+  atif: ''
+  kadraj:
+  - 0.122
+  - 0.092
+  - 0.882
+  - 0.945
+  foto: true
+  grup: yuruyus_yan
+kutu_ziplama_yan_2_ustte:
+  aciklama: 'FOTOĞRAF kutuya sıçrama: kutunun üstünde'
+  atif: ''
+  kadraj:
+  - 0.244
+  - 0.127
+  - 0.911
+  - 0.737
+  foto: true
+  grup: kutu_ziplama_yan
+  sira: 2
+squat_sicrama_yan_1_bas:
+  aciklama: 'FOTOĞRAF squat sıçrama: çökmüş, kollar geride'
+  atif: ''
+  kadraj:
+  - 0.051
+  - 0.106
+  - 0.852
+  - 0.92
+  foto: true
+  grup: squat_sicrama_yan
+  sira: 1
+squat_sicrama_yan_2_hava:
+  aciklama: 'FOTOĞRAF squat sıçrama: havada'
+  atif: ''
+  kadraj:
+  - 0.37
+  - 0.001
+  - 0.645
+  - 0.943
+  foto: true
+  grup: squat_sicrama_yan
+  sira: 2
+squat_sicrama_yan_3_inis:
+  aciklama: 'FOTOĞRAF squat sıçrama: yumuşak iniş'
+  atif: ''
+  kadraj:
+  - 0.237
+  - 0.179
+  - 0.945
+  - 0.887
+  foto: true
+  grup: squat_sicrama_yan
+  sira: 3
+arka_bacak_yan_1_bas:
+  aciklama: 'FOTOĞRAF oturarak arka bacak esneme: dik'
+  atif: ''
+  kadraj:
+  - 0.107
+  - 0.212
+  - 0.978
+  - 0.66
+  foto: true
+  grup: arka_bacak_yan
+  sira: 1
+arka_bacak_yan_2_son:
+  aciklama: 'FOTOĞRAF oturarak arka bacak esneme: öne uzanmış'
+  atif: ''
+  kadraj:
+  - 0.07
+  - 0.265
+  - 0.937
+  - 0.679
+  foto: true
+  grup: arka_bacak_yan
+  sira: 2
+baldir_duvar_yan:
+  aciklama: FOTOĞRAF duvarda baldır esneme
+  atif: ''
+  kadraj:
+  - 0.033
+  - 0.129
+  - 0.971
+  - 0.925
+  foto: true
+  grup: baldir_duvar_yan
+cocuk_pozu_yan:
+  aciklama: FOTOĞRAF çocuk pozu
+  atif: ''
+  kadraj:
+  - 0.003
+  - 0.354
+  - 0.989
+  - 0.642
+  foto: true
+  grup: cocuk_pozu_yan
+gogus_acma_yan:
+  aciklama: FOTOĞRAF eller arkada göğüs açma
+  atif: ''
+  kadraj:
+  - 0.137
+  - 0.08
+  - 0.734
+  - 0.964
+  foto: true
+  grup: gogus_acma_yan
+guvercin_yan:
+  aciklama: FOTOĞRAF güvercin pozu, kalça esneme
+  atif: ''
+  kadraj:
+  - 0.0
+  - 0.27
+  - 0.963
+  - 0.819
+  foto: true
+  grup: guvercin_yan
+kalca_on_yan:
+  aciklama: FOTOĞRAF diz üstü kalça önü esneme
+  atif: ''
+  kadraj:
+  - 0.026
+  - 0.166
+  - 0.967
+  - 0.859
+  foto: true
+  grup: kalca_on
+kobra_yan:
+  aciklama: FOTOĞRAF kobra
+  atif: ''
+  kadraj:
+  - 0.0
+  - 0.294
+  - 0.956
+  - 0.726
+  foto: true
+  grup: kobra_yan
+omuz_capraz_on:
+  aciklama: FOTOĞRAF çapraz kol omuz esneme
+  atif: ''
+  kadraj:
+  - 0.259
+  - 0.09
+  - 0.911
+  - 0.96
+  foto: true
+  grup: omuz_capraz_on
+on_bacak_yan:
+  aciklama: FOTOĞRAF ayakta ön bacak esneme
+  atif: ''
+  kadraj:
+  - 0.155
+  - 0.065
+  - 0.693
+  - 0.954
+  foto: true
+  grup: on_bacak_yan
+bacak_kovada_yan:
+  aciklama: FOTOĞRAF biri buzlu biri sıcak iki kovada ayaklar
+  atif: ''
+  kadraj:
+  - 0.122
+  - 0.094
+  - 0.897
+  - 0.894
+  foto: true
+  grup: bacak_kovada_yan
+buz_banyosu_yan:
+  aciklama: FOTOĞRAF buz banyosu
+  atif: ''
+  kadraj:
+  - 0.048
+  - 0.156
+  - 0.956
+  - 0.859
+  foto: true
+  grup: buz_banyosu_yan
+masa_basi_yan_dogru:
+  aciklama: FOTOĞRAF masa başında dik oturuş
+  atif: ''
+  kadraj:
+  - 0.174
+  - 0.139
+  - 0.845
+  - 0.896
+  foto: true
+  grup: masa_basi_yan
+masa_basi_yan_hata_kambur:
+  aciklama: 'FOTOĞRAF masa başında HATA: kambur oturuş'
+  atif: ''
+  kadraj:
+  - 0.04
+  - 0.158
+  - 0.967
+  - 0.885
+  foto: true
+  grup: masa_basi_yan
+  dene:
+  - masa_basi_yan_dogru
+shaker_on:
+  aciklama: FOTOĞRAF bir elinde shaker, öbür elinde kadeh (antrenman ve alkol)
+  atif: ''
+  kadraj:
+  - 0.144
+  - 0.061
+  - 0.834
+  - 0.964
+  foto: true
+  grup: shaker_on
+su_icme_yan:
+  aciklama: FOTOĞRAF bardaktan su içme
+  atif: ''
+  kadraj:
+  - 0.259
+  - 0.094
+  - 0.689
+  - 0.954
+  foto: true
+  grup: su_icme_yan
+tarti_yan:
+  aciklama: FOTOĞRAF tartıda duran adam
+  atif: ''
+  kadraj:
+  - 0.326
+  - 0.094
+  - 0.767
+  - 0.941
+  foto: true
+  grup: tarti_yan
+uyku_yan_yatarak:
+  aciklama: FOTOĞRAF uyuyan adam
+  atif: ''
+  kadraj:
+  - 0.0
+  - 0.416
+  - 0.986
+  - 0.656
+  foto: true
+  grup: uyku_yan
