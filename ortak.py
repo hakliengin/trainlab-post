@@ -129,6 +129,7 @@ def dosya_oku(ad: str) -> bytes | None:
 
 def durum_oku() -> dict:
     v = dosya_oku("durum.json")
+    SAYAC["durum"] = v or b""
     return json.loads(v) if v else {"sayac": 0, "offset": 0, "postlar": {}, "oneriler": {}, "konular": [], "son_konu": "", "son_paylasim": ""}
 
 
@@ -142,4 +143,7 @@ def havuz_yaz(h: dict) -> None:
 
 
 def durum_yaz(d: dict) -> None:
-    dosya_yaz("durum.json", json.dumps(d, ensure_ascii=False, indent=1).encode())
+    v = json.dumps(d, ensure_ascii=False, indent=1).encode()
+    if v != SAYAC.get("durum"):                            # değişmeyen durum için depoya kayıt atma
+        dosya_yaz("durum.json", v)
+        SAYAC["durum"] = v

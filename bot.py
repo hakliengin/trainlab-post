@@ -8,6 +8,8 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import subprocess
+import sys
 import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -351,5 +353,29 @@ def main() -> int:
     return hata
 
 
+def nobet(sure: float = 300 * 60, ara: float = 15 * 60) -> None:
+    """GitHub zamanlayıcısı güvenilmez: iş ~5 saat açık kalır; 15 dakikada bir ya da Telegram'dan mesaj gelince botu çalıştırır.
+    Her tur ayrı süreçtir ve güncel kodu çeker. İş bitince post.yml yenisini başlatır."""
+    bitis, sonraki = time.time() + sure, 0.0
+    while time.time() < bitis:
+        try:
+            yeni = time.time() < sonraki and tg("getUpdates", offset=durum_oku()["offset"], timeout=50, allowed_updates=["message", "callback_query"])["result"]
+        except Exception as e:  # noqa: BLE001
+            print("  ! nöbet:", type(e).__name__, flush=True)
+            time.sleep(60)
+            continue
+        if not yeni and time.time() < sonraki:
+            continue
+        print(f"--- {simdi():%d.%m %H:%M} {'mesaj geldi' if yeni else 'düzenli tur'}", flush=True)
+        subprocess.run("git fetch -q origin main && git reset -q --hard origin/main", shell=True, cwd=KOK)
+        try:
+            subprocess.run([sys.executable, str(KOK / "bot.py")], cwd=KOK, timeout=40 * 60)
+        except subprocess.TimeoutExpired:
+            print("  ! tur 40 dakikada bitmedi, sıradakine geçildi", flush=True)
+        if yeni:
+            time.sleep(5)                                  # bot mesajı okuyamadıysa boşa hızlı dönme
+        sonraki = time.time() + ara
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(nobet() if "nobet" in sys.argv[1:] else main())

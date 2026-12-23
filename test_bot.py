@@ -199,6 +199,16 @@ YANIT = [YN(200, govde={"k": 2})]; ortak.SAYAC["cevap"] = 0; AN[0] = dt.datetime
 kontrol("yarım iş kaldığı yerden sürdü", ilk == 3 and len(SORULAN) == 4 and S["konular"][0]["deneme"] == 1 and S["gemini_ust_uste"] == 0 and not S["ara"])
 ortak.requests, ortak.time = eski_req, eski_time; ortak.DOLU.clear(); ortak.ARA.clear()
 metin.yaz, bot.durum_oku = eski_yaz, eski_oku
+# nöbet: başta 1 tur, mesaj yokken bekler, mesaj gelince ve 15 dk dolunca yeniden çalışır
+SAAT, TUR, GELEN = [0.0], [], {3: ["m"]}
+eski = bot.time, bot.subprocess, bot.tg, bot.durum_oku
+def sahte_tg(yontem, *a, **k): SAAT[0] += 50; TUR.append("sor"); return {"result": GELEN.pop(TUR.count("sor"), [])}
+bot.time = type("T", (), {"time": staticmethod(lambda: SAAT[0]), "sleep": staticmethod(lambda s: SAAT.__setitem__(0, SAAT[0] + s))})
+bot.subprocess = type("S", (), {"run": staticmethod(lambda k, **a: TUR.append("tur") if isinstance(k, list) else None), "TimeoutExpired": TimeoutError})
+bot.tg, bot.durum_oku = sahte_tg, lambda: {"offset": 0}
+bot.nobet(sure=1200)
+kontrol("nöbet: ilk tur, mesajla tur, 15 dk'da tur", [i for i, x in enumerate(TUR) if x == "tur"][:2] == [0, 4] and TUR.count("tur") == 3)
+bot.time, bot.subprocess, bot.tg, bot.durum_oku = eski
 # Claude şeması: temiz SVG geçer, izinsiz öğe ve uydurma sayı geçmez, olmazsa kart düz bilgiye döner
 import sema
 IYI = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 600"><rect width="936" height="600" fill="#0F1A2C"/><text x="60" y="90" font-family="Inter" font-size="40" fill="#fff">%8 artış</text></svg>'
