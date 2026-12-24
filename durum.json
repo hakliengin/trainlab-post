@@ -385,7 +385,7 @@
    "pmid": [
     "40234380"
    ],
-   "durum": "paylasiliyor",
+   "durum": "paylasildi",
    "post": {
     "konu": "Akşam ağır antrenman uykunu böler mi?",
     "kartlar": [
@@ -505,7 +505,8 @@
    "tarih": "2026-12-24",
    "gosterildi": true,
    "gorsel_no": "G13",
-   "gorsel_istek": "Uyku saatinden 4 saat geriye sayan, ağır ve hafif antrenman aralığını gösteren saat çizelgesi"
+   "gorsel_istek": "Uyku saatinden 4 saat geriye sayan, ağır ve hafif antrenman aralığını gösteren saat çizelgesi",
+   "ig_id": "17928152142225948"
   }
  },
  "oneriler": {
