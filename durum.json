@@ -473,9 +473,7 @@
  },
  "gemini_ust_uste": 0,
  "ara": false,
- "gemini_dolu": {
-  "gemini-3.6-flash": "2026-12-24T08:05:00+00:00"
- },
+ "gemini_dolu": {},
  "arsiv_bitti": [
   "bradschoenfeldphd",
   "pheasyque"
