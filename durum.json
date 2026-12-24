@@ -1,5 +1,5 @@
 {
- "sayac": 12,
+ "sayac": 13,
  "offset": 984043198,
  "postlar": {
   "4": {
@@ -379,6 +379,133 @@
    "degisiklik": "Son karta sorunun cevabını veren bir başlık ekledim ve üç satırı, önceki kartları özetleyen tam cümlelerle değiştirdim.",
    "yapilamadi": "",
    "ig_id": "18104850014299917"
+  },
+  "13": {
+   "konu": "Akşam ağır antrenman uykunu böler mi?",
+   "pmid": [
+    "40234380"
+   ],
+   "durum": "bekliyor",
+   "post": {
+    "konu": "Akşam ağır antrenman uykunu böler mi?",
+    "kartlar": [
+     {
+      "tur": "kapak",
+      "etiket": "Uyku",
+      "ust": "AKŞAM AĞIR ANTRENMAN",
+      "vurgu": "UYKUNU BOZAR MI?",
+      "alt": "Cevap, antrenmanı ne zaman bitirdiğinde saklı",
+      "gorsel": "simge_uyku",
+      "dugme": "Akşam spor yapan arkadaşına gönder"
+     },
+     {
+      "tur": "sayi",
+      "etiket": "Zamanlama",
+      "baslik": "Antrenmanı uykudan 4 saat önce bitir",
+      "sayi": "4 saat",
+      "birim": "antrenman sonu ile uyku arası",
+      "metin": "23.00'te uyuyorsan 19.00'da bitir. Bu kadar ara bırakınca zorlu antrenman bile uykunu etkilemeyebilir."
+     },
+     {
+      "tur": "madde",
+      "etiket": "Neden",
+      "baslik": "Geç ve sert antrenman uykuyu bozabilir",
+      "maddeler": [
+       {
+        "ad": "Uyku saati",
+        "metin": "Uykuya daha geç bir saatte dalabilirsin."
+       },
+       {
+        "ad": "Uyku süresi",
+        "metin": "Gece toplamda daha az uyuyabilirsin."
+       },
+       {
+        "ad": "Gece nabzı",
+        "metin": "Uyurken kalbin normalden hızlı atabilir."
+       }
+      ]
+     },
+     {
+      "tur": "madde",
+      "etiket": "Yöntem",
+      "baslik": "Geç kaldıysan antrenmanı böyle hafiflet",
+      "maddeler": [
+       {
+        "ad": "Önce saate bak",
+        "metin": "Uykuna 4 saatten az kaldıysa bugünkü antrenmanı hafiflet."
+       },
+       {
+        "ad": "Ağırlıkta",
+        "metin": "Set sayısını azalt ve setleri gücün tükenmeden bitir."
+       },
+       {
+        "ad": "Koşu ve bisiklette",
+        "metin": "Son hıza çıkma, rahat konuşabildiğin tempoda kal."
+       },
+       {
+        "ad": "Top oyunlarında",
+        "metin": "Sert maç yerine hafif pas ve teknik çalışması yap."
+       }
+      ]
+     },
+     {
+      "tur": "kapanis",
+      "etiket": "Özet",
+      "baslik": "Evet, yatmaya yakınsa bozabilir",
+      "satirlar": [
+       "Ağır antrenmanı uykudan en az 4 saat önce bitir.",
+       "Geç kaldıysan antrenmanın setini, hızını ve sertliğini azalt.",
+       "Yatmaya yakın sert spor, uykuya dalma saatini geciktirebilir."
+      ],
+      "metin": "Bu akşam uyku saatinden 4 saat geri say ve bitiş saatini belirle.",
+      "gonder": "Antrenmanı geceye kalan arkadaşına gönder",
+      "kaydet": "Kaydet, antrenman saatini planlarken bak"
+     }
+    ],
+    "iddialar": [
+     {
+      "iddia": "Uykudan en az 4 saat önce biten egzersiz, zorlanma düzeyi ne olursa olsun uykuda değişiklikle ilişkili değil",
+      "pmid": "40234380",
+      "alinti": "Regardless of strain, exercise bouts ending ≥4 hours before sleep onset are not associated with changes in sleep."
+     },
+     {
+      "iddia": "Geç saatte ve yüksek zorlanmalı egzersiz; uykuya daha geç dalma, daha kısa uyku, daha düşük uyku kalitesi ve daha yüksek gece nabzı ile ilişkili",
+      "pmid": "40234380",
+      "alinti": "Here we show later exercise timing and higher exercise strain are associated with delayed sleep onset, shorter sleep duration, lower sleep quality, higher nocturnal resting heart rate, and lower nocturnal heart rate variability."
+     },
+     {
+      "iddia": "4 saatlik süre içinde kalınıyorsa daha hafif egzersiz seçmek uykuya yardımcı olabilir",
+      "pmid": "40234380",
+      "alinti": "Individuals aiming to improve sleep health may benefit from concluding exercise at least 4 hours before sleep onset or electing lighter strain exercises within this window."
+     },
+     {
+      "iddia": "Küçük bir çalışmada geç saatteki sert egzersiz uyku kalitesini bozmadı",
+      "pmid": "20673290",
+      "alinti": "The results indicate that vigorous late-night exercise does not disturb sleep quality."
+     },
+     {
+      "iddia": "Geç saatte oynanan futbol maçı uyku ölçütlerini etkilemedi",
+      "pmid": "27849113",
+      "alinti": "Late-night exercise did not affect (P>0.05) sleep parameters (sleep duration, disturbed sleep, awakening problems) and CAR parameters (0, 15, 30, 60 min cortisol concentrations, mean concentration, area under the curve) but influenced HRV parameters (P<0.05)."
+     }
+    ],
+    "aciklama": "Akşam ağır antrenman uykunu bozabilir, özellikle yatmaya yakın bitiyorsa. En rahat çözüm, antrenmanı uyku saatinden en az 4 saat önce tamamlamak.\n\nProgramın buna izin vermiyorsa sporu bırakman gerekmez: o gün daha hafif bir antrenman seç.\n\nHerkes aynı tepkiyi vermez. Bazı küçük çalışmalarda geç saatteki sert egzersiz uyku kalitesini bozmadı. Kendi uykunu birkaç akşam takip et.\n\nKaynaklar:\n• Leota ve ark. (2025). Dose-response relationship between evening exercise and sleep. Nat Commun. doi:10.1038/s41467-025-58271-x\n• Myllymäki ve ark. (2011). Effects of vigorous late-night exercise on sleep quality and cardiac autonomic activity. J Sleep Res. doi:10.1111/j.1365-2869.2010.00874.x\n• Uçar ve ark. (2018). Late-night exercise affects the autonomic nervous system activity but not the hypothalamo-pituitary-adrenal axis in the next morning. J Sports Med Phys Fitness. doi:10.23736/S0022-4707.16.06766-9\n\n#uyku #akşamantrenmanı #antrenman #spor #fitness #koşu #toparlanma",
+    "etiketler": [
+     "#uyku",
+     "#akşamantrenmanı",
+     "#antrenman",
+     "#spor",
+     "#fitness",
+     "#koşu",
+     "#toparlanma"
+    ],
+    "eksik_gorsel": "Uyku saatinden 4 saat geriye sayan, ağır ve hafif antrenman aralığını gösteren saat çizelgesi"
+   },
+   "kart": 5,
+   "tarih": "2026-12-24",
+   "gosterildi": false,
+   "gorsel_no": "G13",
+   "gorsel_istek": "Uyku saatinden 4 saat geriye sayan, ağır ve hafif antrenman aralığını gösteren saat çizelgesi"
   }
  },
  "oneriler": {
@@ -452,8 +579,9 @@
     "40234380"
    ],
    "gun": "2026-12-24",
-   "durum": "sirada",
-   "deneme": 1
+   "durum": "hazir",
+   "deneme": 1,
+   "post": "13"
   }
  ],
  "son_konu": "2026-12-24",
@@ -487,6 +615,12 @@
    "konu": "Bisiklette Dayanıklılığı Artıran Beslenme Sırrı",
    "istek": "Bisiklet süren sporcunun suluktan içtiği ve jel aldığı yandan görünüm",
    "gun": "2026-12-23"
+  },
+  "G13": {
+   "post": "13",
+   "konu": "Akşam ağır antrenman uykunu böler mi?",
+   "istek": "Uyku saatinden 4 saat geriye sayan, ağır ve hafif antrenman aralığını gösteren saat çizelgesi",
+   "gun": "2026-12-24"
   }
  },
  "hatirlatma": "2026-12-23",
