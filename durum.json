@@ -1,6 +1,6 @@
 {
  "sayac": 12,
- "offset": 984043197,
+ "offset": 984043198,
  "postlar": {
   "4": {
    "konu": "Bisiklette Dayanıklılığı Artıran Beslenme Sırrı",
@@ -382,12 +382,6 @@
   }
  },
  "oneriler": {
-  "10": {
-   "konu": "Akşam ağır antrenman uykunu böler mi?",
-   "pmid": [
-    "40234380"
-   ]
-  },
   "11": {
    "konu": "Bisiklette yorgunluğunu cihazın skoru mu, senin hissin mi daha iyi gösterir?",
    "pmid": [
@@ -451,6 +445,15 @@
    "durum": "hazir",
    "deneme": 1,
    "post": "8"
+  },
+  {
+   "konu": "Akşam ağır antrenman uykunu böler mi?",
+   "pmid": [
+    "40234380"
+   ],
+   "gun": "2026-12-24",
+   "durum": "sirada",
+   "deneme": 0
   }
  ],
  "son_konu": "2026-12-24",
