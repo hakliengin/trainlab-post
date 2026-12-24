@@ -503,7 +503,7 @@
    },
    "kart": 5,
    "tarih": "2026-12-24",
-   "gosterildi": false,
+   "gosterildi": true,
    "gorsel_no": "G13",
    "gorsel_istek": "Uyku saatinden 4 saat geriye sayan, ağır ve hafif antrenman aralığını gösteren saat çizelgesi"
   }
