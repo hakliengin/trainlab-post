@@ -33,6 +33,7 @@ def ig(m, yol, **v):
     IG.append((m, yol, v))
     if yol.endswith("media_publish") and "yayin" in HATA: raise KeyboardInterrupt
     return {"username": HESAP[0], "id": str(len(IG)), "status_code": "FINISHED"}
+GERCEK_TG = bot.tg
 HESAP = ["trainlabtr"]; bot.tg, bot.ig = tg, ig
 def gelen(data=None, text=None, chat=1):
     uid[0] += 1; m = {"chat": {"id": chat}}
@@ -345,4 +346,29 @@ S = {"sayac": 300, "offset": 0, "postlar": {}, "oneriler": {}, "konular": [{"kon
 metin.yaz = lambda *a, **k: {**copy.deepcopy(ORNEK), "eksik_gorsel": "kettlebell swing, yandan"}
 bot.post_hazirla(S); bot.goster(S); kontrol("görsel isteği Telegram'a yazıldı", "Görsel lazım (G301): kettlebell" in GIDEN[-1][1]["text"] and list(bot.bekleyen_gorseller(S)) == ["G301"])
 ortak.AYAR["uretilen_gorseller"] = ["G301"]; kontrol("üretilen görsel listeden düştü", not bot.bekleyen_gorseller(S))
+# Telegram bağlantısı koparsa (24.12.2026): yeniden denenir, jeton hataya sızmaz, gitmeyen liste gitti sayılmaz
+from types import SimpleNamespace as NS
+ISTEK, KOPUK, POST, ZAMAN = [], [2], bot.requests.post, bot.time
+def kopuk_post(adres, **k):
+    ISTEK.append(adres)
+    if len(ISTEK) <= KOPUK[0]: raise bot.requests.ConnectionError("koptu " + adres)
+    return NS(ok=True, json=lambda: {"ok": 1})
+bot.requests.post, bot.time = kopuk_post, NS(sleep=lambda s: None, time=ZAMAN.time)
+try:
+    kontrol("kopan bağlantı yeniden denendi", GERCEK_TG("sendMessage", text="a") == {"ok": 1} and len(ISTEK) == 3)
+    ISTEK.clear(); KOPUK[0] = 99; h = ""
+    try: GERCEK_TG("sendMessage", text="a")
+    except RuntimeError as e: h = str(e)
+    kontrol("4 denemede bıraktı, adres yazdırmadı", len(ISTEK) == 4 and "bağlantı" in h and "api.telegram" not in h)
+finally: bot.requests.post, bot.time = POST, ZAMAN
+AN[0] = dt.datetime(2027, 2, 1, 10); GIT = []
+def liste_kopuk(s, dugmeler=None, **k):
+    if s.startswith("💪"): raise RuntimeError("koptu")
+    GIT.append((s, dugmeler))
+K9 = {"sayac": 400, "offset": 0, "postlar": {}, "oneriler": {}, "konular": [], "son_konu": "", "son_paylasim": ""}
+ESKI9, bot.soyle, metin.konu_oner = (bot.soyle, metin.konu_oner), liste_kopuk, lambda *a, **k: [{"konu": "k9", "neden": "n", "puf": "p", "dayanak": [], "makale": {"pmid": "1", "kaynak": "y", "adres": "a"}}]
+try: bot.konu_oner(K9)
+except RuntimeError: pass
+bot.konu_sectir(K9); bot.soyle, metin.konu_oner = ESKI9
+kontrol("liste gitmediyse düğmeleri aynı turda gitti", len(GIT) == 1 and GIT[0][1][0][0]["text"] == "k9")
 print("HEPSİ GEÇTİ")

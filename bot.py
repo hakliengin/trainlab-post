@@ -33,8 +33,15 @@ def simdi() -> dt.datetime:
 
 # ---------------------------------------------------------------- Telegram
 def tg(method: str, dosyalar=None, **veri) -> dict:
-    r = requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/{method}", timeout=90, files=dosyalar,
-                      data={k: json.dumps(v) if isinstance(v, (dict, list)) else v for k, v in veri.items()})
+    for bekle in (5, 20, 60, None):                        # bağlantı koparsa yeniden dene (24.12.2026: tek kopmada konu listesi kayboldu)
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/{method}", timeout=90, files=dosyalar,
+                              data={k: json.dumps(v) if isinstance(v, (dict, list)) else v for k, v in veri.items()})
+            break
+        except requests.ConnectionError:
+            if bekle is None:                              # asıl hata metninde jeton olabilir, aktarılmaz
+                raise RuntimeError(f"Telegram {method}: bağlantı kurulamadı") from None
+            time.sleep(bekle)
     if not r.ok:
         raise RuntimeError(f"Telegram {method} {r.status_code}: {r.text[:200]}")   # adres (jeton) yazdırılmaz
     return r.json()
@@ -200,12 +207,12 @@ def konu_oner(d: dict) -> None:
         for b in k["dayanak"]:
             d["gorulen"][b["kimlik"]] = bugun.date().isoformat()
     d["son_konu"] = gun
-    d["sectir_gun"] = gun
     durum_yaz(d)
     soyle(f"💪 Bugünün post konuları. En çok {AYAR['gunluk_secim']} tanesini seç:\n\n" + "\n\n".join(
         f"{i}. {k['konu']}\n{k['neden']}\n" + (f"↪️ Daha önce: {k['benzer']}. Bunun farkı: {k['farki']}\n" if k.get("benzer") else "") + f"Püf noktası: {k['puf']}\n🔬 {k['makale']['kaynak']}\n  {k['makale']['adres']}\n" + "\n".join(f"• {b['tur']}, {b['kim']} ({b['olcu']})\n  {b['adres']}" for b in k["dayanak"])
         for i, k in enumerate(konular, 1)) + (f"\n\nOkunamayan: {', '.join(bozuk)}" if bozuk else ""),
           [[{"text": f"{i}. konu", "callback_data": f"konu:{no}"}] for i, no in enumerate(d["oneriler"], 1)])
+    d["sectir_gun"] = gun                                  # liste gerçekten gidince; gitmediyse konu_sectir düğmeleri yollar
 
 
 def oto_iptal(d: dict) -> None:
