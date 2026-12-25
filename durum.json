@@ -1,6 +1,6 @@
 {
  "sayac": 14,
- "offset": 984043199,
+ "offset": 984043200,
  "postlar": {
   "4": {
    "konu": "Bisiklette Dayanıklılığı Artıran Beslenme Sırrı",
@@ -625,5 +625,6 @@
   1
  ],
  "sectir_gun": "2026-12-25",
- "sectir_hatirlat": "2026-12-25"
+ "sectir_hatirlat": "2026-12-25",
+ "tara_simdi": true
 }
