@@ -1,5 +1,5 @@
 {
- "sayac": 16,
+ "sayac": 20,
  "offset": 984043202,
  "postlar": {
   "4": {
@@ -510,10 +510,28 @@
   }
  },
  "oneriler": {
-  "16": {
-   "konu": "Tek öğünde 30 gramdan fazla protein boşa mı gider?",
+  "17": {
+   "konu": "Futbolda Yön Değiştirme ve Direnç Antrenmanı",
    "pmid": [
-    "29497353"
+    "41900491"
+   ]
+  },
+  "18": {
+   "konu": "Antrenman Sonrası Toparlanma ve ACTN3 Genetiği",
+   "pmid": [
+    "43238685"
+   ]
+  },
+  "19": {
+   "konu": "Egzersiz Sırasında Taşınabilir Tükürük Testi",
+   "pmid": [
+    "42926217"
+   ]
+  },
+  "20": {
+   "konu": "Genç Basketbolcularda Görsel Uyarıcı Antrenmanı",
+   "pmid": [
+    "43077245"
    ]
   }
  },
@@ -603,7 +621,11 @@
   "pm:43179225": "2026-12-25",
   "pm:43194180": "2026-12-25",
   "pm:43090668": "2026-12-25",
-  "ig:17939218647145730": "2026-12-25"
+  "ig:17939218647145730": "2026-12-25",
+  "pm:42894197": "2026-12-25",
+  "pm:43238685": "2026-12-25",
+  "pm:42926217": "2026-12-25",
+  "pm:43077245": "2026-12-25"
  },
  "gemini_bekle": "2026-12-25T20:43:39.146440+03:00",
  "hata_haber": {
@@ -611,7 +633,7 @@
   "konu": "2026-12-25"
  },
  "gemini_ust_uste": 2,
- "ara": true,
+ "ara": false,
  "gemini_dolu": {},
  "arsiv_bitti": [
   "bradschoenfeldphd",
@@ -637,6 +659,5 @@
   1
  ],
  "sectir_gun": "2026-12-25",
- "sectir_hatirlat": "2026-12-25",
- "tara_simdi": true
+ "sectir_hatirlat": "2026-12-25"
 }
