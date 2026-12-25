@@ -1,5 +1,5 @@
 {
- "sayac": 14,
+ "sayac": 16,
  "offset": 984043200,
  "postlar": {
   "4": {
@@ -510,10 +510,16 @@
   }
  },
  "oneriler": {
-  "14": {
-   "konu": "Yürüme bandlı masada çalışmak sonrasında dikkatini düşürür mü?",
+  "15": {
+   "konu": "Seti küçük parçalara bölmek (cluster set) daha mı çok güçlendirir?",
    "pmid": [
-    "43179225"
+    "33475986"
+   ]
+  },
+  "16": {
+   "konu": "Tek öğünde 30 gramdan fazla protein boşa mı gider?",
+   "pmid": [
+    "29497353"
    ]
   }
  },
@@ -591,7 +597,10 @@
   "pm:42632303": "2026-12-24",
   "pm:43179916": "2026-12-24",
   "pm:42912420": "2026-12-24",
-  "pm:43179225": "2026-12-25"
+  "pm:43179225": "2026-12-25",
+  "pm:43194180": "2026-12-25",
+  "pm:43090668": "2026-12-25",
+  "ig:17939218647145730": "2026-12-25"
  },
  "gemini_bekle": "2026-12-23T17:50:04.024464+03:00",
  "hata_haber": {
@@ -625,6 +634,5 @@
   1
  ],
  "sectir_gun": "2026-12-25",
- "sectir_hatirlat": "2026-12-25",
- "tara_simdi": true
+ "sectir_hatirlat": "2026-12-25"
 }
