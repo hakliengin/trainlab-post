@@ -1,6 +1,6 @@
 {
  "sayac": 16,
- "offset": 984043200,
+ "offset": 984043201,
  "postlar": {
   "4": {
    "konu": "Bisiklette Dayanıklılığı Artıran Beslenme Sırrı",
@@ -510,12 +510,6 @@
   }
  },
  "oneriler": {
-  "15": {
-   "konu": "Seti küçük parçalara bölmek (cluster set) daha mı çok güçlendirir?",
-   "pmid": [
-    "33475986"
-   ]
-  },
   "16": {
    "konu": "Tek öğünde 30 gramdan fazla protein boşa mı gider?",
    "pmid": [
@@ -583,6 +577,15 @@
    "durum": "hazir",
    "deneme": 1,
    "post": "13"
+  },
+  {
+   "konu": "Seti küçük parçalara bölmek (cluster set) daha mı çok güçlendirir?",
+   "pmid": [
+    "33475986"
+   ],
+   "gun": "2026-12-25",
+   "durum": "sirada",
+   "deneme": 0
   }
  ],
  "son_konu": "2026-12-25",
