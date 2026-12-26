@@ -627,12 +627,12 @@
   "pm:42926217": "2026-12-25",
   "pm:43077245": "2026-12-25"
  },
- "gemini_bekle": "2026-12-26T14:06:25.832615+03:00",
+ "gemini_bekle": "2026-12-26T16:10:28.126539+03:00",
  "hata_haber": {
   "post": "2026-12-23",
   "konu": "2026-12-26"
  },
- "gemini_ust_uste": 3,
+ "gemini_ust_uste": 4,
  "ara": true,
  "gemini_dolu": {},
  "arsiv_bitti": [
@@ -659,6 +659,6 @@
   1
  ],
  "sectir_gun": "2026-12-26",
- "sectir_hatirlat": "2026-12-25",
+ "sectir_hatirlat": "2026-12-26",
  "tara_simdi": true
 }
