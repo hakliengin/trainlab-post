@@ -594,7 +594,7 @@
    ],
    "gun": "2026-12-27",
    "durum": "sirada",
-   "deneme": 1
+   "deneme": 0
   }
  ],
  "son_konu": "2026-12-27",
@@ -620,13 +620,13 @@
   "pm:42647327": "2026-12-26",
   "pm:43235263": "2026-12-26"
  },
- "gemini_bekle": "2026-12-27T10:48:46.473508+03:00",
+ "gemini_bekle": "2026-12-27T18:42:10.512071+03:00",
  "hata_haber": {
-  "post": "2026-12-23",
+  "post": "2026-12-27",
   "konu": "2026-12-27"
  },
- "gemini_ust_uste": 0,
- "ara": false,
+ "gemini_ust_uste": 1,
+ "ara": true,
  "gemini_dolu": {},
  "arsiv_bitti": [
   "bradschoenfeldphd",
