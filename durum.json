@@ -593,7 +593,7 @@
     "17991697"
    ],
    "gun": "2026-12-27",
-   "durum": "sirada",
+   "durum": "olmadi",
    "deneme": 2
   }
  ],
@@ -652,5 +652,6 @@
   1
  ],
  "sectir_gun": "2026-12-27",
- "sectir_hatirlat": "2026-12-27"
+ "sectir_hatirlat": "2026-12-27",
+ "sectir": "❌ Bu konuyu yazamadım: Sprint Interval (SIT) vs. Sürekli Koşu: Hangisi Daha Verimli?\nSebep: Denetimden geçmedi: sayı kaynak alıntısında yok: 2. Bu sayı şurada geçiyor: PMID 17991697 cümle 3, PMID 35090181 cümle 1, PMID 35090181 cümle 4; cümle gerçekten bunu diyorsa iddialar listesine ekle, demiyorsa sayıyı sil\n\n"
 }
