@@ -594,7 +594,7 @@
    "deneme": 1
   }
  ],
- "son_konu": "2026-12-26",
+ "son_konu": "2026-12-27",
  "son_paylasim": "2026-12-24",
  "gorulen": {
   "pm:42819035": "2026-12-22",
@@ -622,8 +622,8 @@
   "post": "2026-12-23",
   "konu": "2026-12-27"
  },
- "gemini_ust_uste": 2,
- "ara": true,
+ "gemini_ust_uste": 0,
+ "ara": false,
  "gemini_dolu": {},
  "arsiv_bitti": [
   "bradschoenfeldphd",
@@ -649,6 +649,5 @@
   1
  ],
  "sectir_gun": "2026-12-27",
- "sectir_hatirlat": "2026-12-26",
- "tara_simdi": true
+ "sectir_hatirlat": "2026-12-26"
 }
