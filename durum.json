@@ -1,6 +1,6 @@
 {
  "sayac": 22,
- "offset": 984043202,
+ "offset": 984043203,
  "postlar": {
   "4": {
    "konu": "Bisiklette Dayanıklılığı Artıran Beslenme Sırrı",
@@ -515,12 +515,6 @@
    "pmid": [
     "42647327"
    ]
-  },
-  "22": {
-   "konu": "Sprint Interval (SIT) vs. Sürekli Koşu: Hangisi Daha Verimli?",
-   "pmid": [
-    "17991697"
-   ]
   }
  },
  "konular": [
@@ -592,6 +586,15 @@
    "gun": "2026-12-25",
    "durum": "olmadi",
    "deneme": 1
+  },
+  {
+   "konu": "Sprint Interval (SIT) vs. Sürekli Koşu: Hangisi Daha Verimli?",
+   "pmid": [
+    "17991697"
+   ],
+   "gun": "2026-12-27",
+   "durum": "sirada",
+   "deneme": 0
   }
  ],
  "son_konu": "2026-12-27",
