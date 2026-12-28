@@ -1,5 +1,5 @@
 {
- "sayac": 22,
+ "sayac": 24,
  "offset": 984043203,
  "postlar": {
   "4": {
@@ -510,10 +510,16 @@
   }
  },
  "oneriler": {
-  "21": {
-   "konu": "Bench Press Öncesi Kavisli Bar ile Isınmanın Etkisi",
+  "23": {
+   "konu": "Deadlift kalçayı mı arka bacağı mı çalıştırır?",
    "pmid": [
-    "42647327"
+    "43083339"
+   ]
+  },
+  "24": {
+   "konu": "Havuzda sıçrama antrenmanı karadakinin yerini tutar mı?",
+   "pmid": [
+    "43168595"
    ]
   }
  },
@@ -597,7 +603,7 @@
    "deneme": 2
   }
  ],
- "son_konu": "2026-12-27",
+ "son_konu": "2026-12-28",
  "son_paylasim": "2026-12-24",
  "gorulen": {
   "pm:42819035": "2026-12-22",
@@ -618,7 +624,10 @@
   "pm:42926217": "2026-12-25",
   "pm:43077245": "2026-12-25",
   "pm:42647327": "2026-12-26",
-  "pm:43235263": "2026-12-26"
+  "pm:43235263": "2026-12-26",
+  "yt:HNqiCa97tIQ": "2026-12-28",
+  "pm:43083339": "2026-12-28",
+  "pm:43168595": "2026-12-28"
  },
  "gemini_bekle": "2026-12-27T19:50:20.630563+03:00",
  "hata_haber": {
