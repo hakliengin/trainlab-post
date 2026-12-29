@@ -1,5 +1,5 @@
 {
- "sayac": 24,
+ "sayac": 26,
  "offset": 984043203,
  "postlar": {
   "4": {
@@ -510,16 +510,16 @@
   }
  },
  "oneriler": {
-  "23": {
-   "konu": "Deadlift kalçayı mı arka bacağı mı çalıştırır?",
+  "25": {
+   "konu": "Drop set ve süper set düz setlerden daha mı çok kas yapar?",
    "pmid": [
-    "43083339"
+    "39903375"
    ]
   },
-  "24": {
-   "konu": "Havuzda sıçrama antrenmanı karadakinin yerini tutar mı?",
+  "26": {
+   "konu": "Maç akşamı yatmadan süt proteini almak toparlanmaya yarar mı?",
    "pmid": [
-    "43168595"
+    "30204517"
    ]
   }
  },
@@ -603,7 +603,7 @@
    "deneme": 2
   }
  ],
- "son_konu": "2026-12-28",
+ "son_konu": "2026-12-29",
  "son_paylasim": "2026-12-24",
  "gorulen": {
   "pm:42819035": "2026-12-22",
@@ -627,7 +627,10 @@
   "pm:43235263": "2026-12-26",
   "yt:HNqiCa97tIQ": "2026-12-28",
   "pm:43083339": "2026-12-28",
-  "pm:43168595": "2026-12-28"
+  "pm:43168595": "2026-12-28",
+  "pm:42646886": "2026-12-29",
+  "pm:42772735": "2026-12-29",
+  "pm:42897977": "2026-12-29"
  },
  "gemini_bekle": "2026-12-27T19:50:20.630563+03:00",
  "hata_haber": {
